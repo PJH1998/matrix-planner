@@ -61,7 +61,8 @@
     /* 공명 모드 */
     // 비교할 모드: 에코(또는 직접 입력한 스탯)를 넣은 모드가 하나라도 있으면 그 모드들만.
     // 빈 모드는 체험 세팅 스탯으로 계산돼, 실제 에코를 넣은 모드보다 강하게 나와 뽑히는 것을 막는다. 하나도 없거나 체험 세팅이면 모든 모드
-    modeCandidates(id){const all=this.db.modes(id).map(m=>m.i),set=all.filter(i=>this.db.withModes({[id]:i},()=>!this.echoes.usesTrialStats(id)));return set.length?set:all}
+    // 에코 세팅만 나누는 공명자(릴리)는 빈 세팅끼리 결과가 같으므로, 넣은 세팅이 없으면 첫 세팅만 계산한다
+    modeCandidates(id){const all=this.db.modes(id).map(m=>m.i),set=all.filter(i=>this.db.withModes({[id]:i},()=>!this.echoes.usesTrialStats(id)));return set.length?set:(this.db.echoModes&&this.db.echoModes(id)?[0]:all)}
     // 사용자가 이 파티에 고른 모드(team.modes). 모드 공명자이고 번호가 맞을 때만
     fixedModes(team){const out={},picked=team.modes||{};team.slots.forEach(id=>{if(!id||!this.db.hasModes(id))return;const i=picked[id];if(Number.isInteger(i)&&i>=0&&i<this.db.modes(id).length)out[id]=i});return out}
     bestModes(team){const ids=team.slots.filter(id=>id&&this.db.hasModes(id));if(!ids.length)return {};const fixed=this.fixedModes(team),allow={};ids.forEach(id=>{allow[id]=fixed[id]!=null?[fixed[id]]:this.modeCandidates(id)});

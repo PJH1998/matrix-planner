@@ -6,6 +6,7 @@
    공명 모드(루실라·에이메스·데니아·여우의 별자리·린네): 공명자 파일의 modes[]에 모드마다 다른 값(syn·outro·sets·profile 등)을 적는다.
    모드 값이 있는 필드는 그 모드 값을, 없으면 공명자 공통 값을 쓴다(pick).
    어느 모드로 읽을지: withModes(map, fn) 안에서는 map 값(파티 계산이 고른 모드), 밖에서는 화면에서 고른 모드(setView), 기본은 0번(게임 기본 모드).
+   에코 세팅 2개(릴리): 같은 modes[] 구조를 쓰되 modeKind:"echo"로 표시한다. 화면에는 「공명 모드」 대신 「에코 세팅」으로 보인다.
    ===================================================================== */
 (function(g){
   const MP=g.MP;const R=MP._chars;
@@ -31,7 +32,9 @@
     known:id=>!!R[id],
     /* 공명 모드 — 모드가 둘 이상인 공명자만. i: 순서(0 = 게임 기본 모드), name: 게임 공식 명칭, short: 버튼용("공명 모드 · " 뒤), icon: 게임 아이콘 파일 이름 */
     hasModes:id=>modeList(id).length>1,
-    modes:id=>modeList(id).map((m,i)=>({i,id:m.id,name:m.name,short:String(m.name||"").replace(/^공명 모드\s*·\s*/,""),icon:m.icon||null})),
+    // 게임의 공명 모드가 아니라 파티별 에코 세팅만 나누는 공명자(릴리: modeKind "echo"). 반주·메커니즘은 모드와 상관없이 같다
+    echoModes:id=>raw(id).modeKind==="echo"&&modeList(id).length>1,
+    modes:id=>modeList(id).map((m,i)=>({i,id:m.id,name:m.name,short:m.short||String(m.name||"").replace(/^공명 모드\s*·\s*/,""),icon:m.icon||null})),
     modeOf(id){const n=modeList(id).length;if(!n)return 0;const v=active&&active[id]!=null?active[id]:view[id];return Number.isInteger(v)&&v>=0&&v<n?v:0},
     // 화면(에코 세팅 등)에서 보는 모드. 파티 계산은 withModes로 따로 정하므로 영향을 받지 않는다
     viewMode:id=>Number.isInteger(view[id])&&view[id]<modeList(id).length?view[id]:0,

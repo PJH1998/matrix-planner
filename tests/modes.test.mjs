@@ -6,7 +6,7 @@ import { loadCurrentApp } from "./helpers/load-current-app.mjs";
 // 1.4 공명 모드: 루실라·에이메스·데니아·여우의 별자리·린네는 모드마다 반주·메커니즘·에코 세팅을 따로 갖는다
 test("공명 모드 공명자와 게임 공식 명칭", () => {
   const app = loadCurrentApp();
-  assert.deepEqual(app.modeIds(), ["lucilla", "aemeath", "denia", "hsin", "lynae"]);
+  assert.deepEqual(app.modeIds(), ["lucilla", "aemeath", "denia", "hsin", "lynae", "lily"]);
   const names = id => app.modes(id).map(m => m.name);
   assert.deepEqual(names("lucilla"), ["공명 모드 · 서리", "공명 모드 · 에코"]);
   assert.deepEqual(names("aemeath"), ["공명 모드 · 조화 파동", "공명 모드 · 불꽃"]);
@@ -55,14 +55,14 @@ test("에코를 넣은 모드가 있으면 그 모드들 중에서만 고른다"
   // 합일에만 에코 → 어느 서킷이든 합일 (빈 전자 모드는 체험 세팅이라 더 강하게 나왔다)
   app.reset({ growth: { hsin: { echoes: weak } } });
   assert.ok(app.inModes({ hsin: 1 }, "charScore", "hsin") > app.inModes({ hsin: 0 }, "charScore", "hsin"));
-  for (const buff of buffs) assert.deepEqual(modes(["hsin", "suoming", "lily"], buff), { hsin: 0 }, String(buff));
+  for (const buff of buffs) assert.deepEqual(modes(["hsin", "suoming", "lily"], buff), { hsin: 0, lily: 0 }, String(buff));
   // 전자에만 에코 → 전자
   app.reset({ growth: { hsin: { alt: { 1: { echoes: weak } } } } });
-  assert.deepEqual(modes(["hsin", "suoming", "lily"], "basic"), { hsin: 1 });
+  assert.deepEqual(modes(["hsin", "suoming", "lily"], "basic"), { hsin: 1, lily: 0 });
   // 두 모드 다 넣으면 다시 둘 다 비교한다
   app.reset({ growth: { hsin: { echoes: weak, alt: { 1: { echoes: weak } } } } });
   assert.deepEqual(modes(["rover_e", "hsin", "suisui"], "negative"), { hsin: 1 });
-  assert.deepEqual(modes(["hsin", "suoming", "lily"], "basic"), { hsin: 0 });
+  assert.deepEqual(modes(["hsin", "suoming", "lily"], "basic"), { hsin: 0, lily: 0 });
 });
 
 test("파티 계산은 조합에 가장 좋은 모드를 고른다", () => {
@@ -70,7 +70,7 @@ test("파티 계산은 조합에 가장 좋은 모드를 고른다", () => {
   const modes = (slots, buff = null) => app.teamCalc({ slots, buff }).modes;
   assert.deepEqual(modes(["camellya", "sanhua", "verina"]), {});
   assert.deepEqual(modes(["hiyuki", "lucilla", "suisui"]), { lucilla: 0 });
-  assert.deepEqual(modes(["hsin", "suoming", "lily"], "basic"), { hsin: 0 });       // 합일 서킷 → 합일
+  assert.deepEqual(modes(["hsin", "suoming", "lily"], "basic"), { hsin: 0, lily: 0 });       // 합일 서킷 → 합일
   assert.deepEqual(modes(["rover_e", "hsin", "suisui"], "negative"), { hsin: 1 });  // 이상 효과 서킷 → 전자
   // 메커니즘 시너지 보너스 때문에 실제 버프를 잃는 모드를 고르지 않는다 (모니에는 조화 파동·조화 밀집 둘 다)
   assert.deepEqual(modes(["aemeath", "lynae", "mornye"]), { aemeath: 0, lynae: 0 });
@@ -100,6 +100,35 @@ test("파티 전체 반주 중 본인 제외(noSelf)와 모드별 추천 조합"
   // 조화 파동 모드 에이메스의 반주: 조화 파동 · 이탈을 거는 파티원은 +20%, 아니면 +10%
   assert.ok(aemeath.links.some(l => l.from === "aemeath" && l.to === "lynae" && Math.abs(l.e - 0.2) < 1e-9));
   // 여우의 별자리가 전자 모드면 「합일」 추천 조합으로 보지 않는다
-  assert.ok(app.inModes({ hsin: 0 }, "teamCalcRaw", { slots: ["hsin", "suoming", "lily"], buff: null }).syn
-    > app.inModes({ hsin: 1 }, "teamCalcRaw", { slots: ["hsin", "suoming", "lily"], buff: null }).syn);
+  assert.ok(app.inModes({ hsin: 0, lily: 0 }, "teamCalcRaw", { slots: ["hsin", "suoming", "lily"], buff: null }).syn
+    > app.inModes({ hsin: 1, lily: 0 }, "teamCalcRaw", { slots: ["hsin", "suoming", "lily"], buff: null }).syn);
+});
+
+// 릴리: 게임 공명 모드는 아니지만 합일 파티 / 에코 파티에 쓰는 에코가 달라 에코 세팅을 2개 둔다(modeKind "echo")
+test("릴리는 에코 세팅 2개를 따로 저장하고, 파티마다 강도가 높은 세팅을 쓴다", () => {
+  const app = loadCurrentApp();
+  assert.deepEqual(app.modes("lily").map(m => [m.name, m.short, m.icon]), [["합일 파티", "합일", null], ["에코 파티", "에코", null]]);
+  // 반주·메커니즘은 세팅과 상관없이 같다
+  assert.deepEqual(app.inModes({ lily: 0 }, "syn", "lily"), app.inModes({ lily: 1 }, "syn", "lily"));
+  const set = "추억에 붉게 물든 꽃";
+  const echo = (cost, main, subs) => ({ cost, lv: 25, main, subs, set });
+  const build = er => [echo(4, { k: "hp%", v: 33 }, er), echo(3, { k: "er", v: 32 }, er), echo(3, { k: "er", v: 32 }, er), echo(1, { k: "hp%", v: 22.8 }, er), echo(1, { k: "hp%", v: 22.8 }, er)];
+  const low = build([{ k: "hp%", v: 8.6 }]), high = build([{ k: "er", v: 12.4 }, { k: "hp%", v: 8.6 }]);
+  const modes = slots => app.teamCalc({ slots, buff: null }).modes;
+  const team = ["hsin", "suoming", "lily"];
+  // 넣은 세팅이 없으면 첫 세팅(합일 파티)
+  app.reset({});
+  assert.equal(modes(team).lily, 0);
+  // 두 번째 세팅에만 에코 → 그 세팅
+  app.reset({ growth: { lily: { alt: { 1: { echoes: high } } } } });
+  assert.equal(app.inModes({ lily: 0 }, "echoes", "lily").length, 0);
+  assert.equal(app.inModes({ lily: 1 }, "echoes", "lily").length, 5);
+  assert.equal(modes(team).lily, 1);
+  // 둘 다 넣으면 강도가 높은 세팅 (공명 효율이 높으면 꿈내음이 커진다)
+  app.reset({ growth: { lily: { echoes: low, alt: { 1: { echoes: high } } } } });
+  assert.equal(modes(team).lily, 1);
+  app.reset({ growth: { lily: { echoes: high, alt: { 1: { echoes: low } } } } });
+  assert.equal(modes(team).lily, 0);
+  // 파티 칸에서 직접 고른 세팅은 그대로 쓴다
+  assert.equal(app.teamCalc({ slots: team, buff: null, modes: { lily: 1 } }).modes.lily, 1);
 });

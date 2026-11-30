@@ -10,10 +10,11 @@ function tokenHTML(c,extra=""){
 const modeIconUrl=icon=>!icon?"":gameImg.mode&&gameImg.mode.has(icon)?assetUrl(`img/mode/${icon}.webp`):`https://api-v2.encore.moe/resource/Data/Game/Aki/UI/UIResources/Common/Atlas/RoleLabel/${icon}.webp`;
 const modeIcon=(m,cls="micon")=>m&&m.icon?`<img class="${cls}" src="${modeIconUrl(m.icon)}" alt="" draggable="false" onerror="this.remove()">`:"";
 // 파티 슬롯 배지: 이 파티에서 쓰는 모드 (CharDB.withModes 안에서 부른다). 누르면 모드를 고른다 — 자동 = 파티 조합에 가장 좋은 모드
-function modeBadge(id,t,ti){if(!CharDB.hasModes(id))return "";const ms=CharDB.modes(id),m=ms[CharDB.modeOf(id)],picked=t&&t.modes&&t.modes[id]!=null?t.modes[id]:null,auto=picked==null;
+function modeBadge(id,t,ti){if(!CharDB.hasModes(id))return "";const ms=CharDB.modes(id),m=ms[CharDB.modeOf(id)],picked=t&&t.modes&&t.modes[id]!=null?t.modes[id]:null,auto=picked==null,ek=CharDB.echoModes(id);
   const opts=`<option value=""${auto?" selected":""}>자동 (지금: ${esc(m.short)})</option>`+ms.map(x=>`<option value="${x.i}"${picked===x.i?" selected":""}>${esc(x.name)}</option>`).join("");
-  const tip=`${m.name}${auto?" — 자동: 이 파티 조합에 가장 좋은 모드로 계산합니다":" — 직접 고른 모드"}. 에코 세팅도 이 모드 것을 씁니다. 눌러서 모드를 바꿀 수 있습니다`;
-  return `<span class="mbadge${auto?"":" fixed"}" title="${esc(tip)}">${modeIcon(m)}<b>${auto?`<span class="auto">자동 </span>`:""}${esc(m.short)}</b><select data-mode="${esc(id)}" data-team="${ti}" aria-label="${esc((charMap[id]||{}).name||id)} 공명 모드">${opts}</select></span>`}
+  const tip=ek?`에코 세팅: ${m.name}${auto?" — 자동: 이 파티에서 강도가 높은 세팅으로 계산합니다":" — 직접 고른 세팅"}. 눌러서 세팅을 바꿀 수 있습니다`
+    :`${m.name}${auto?" — 자동: 이 파티 조합에 가장 좋은 모드로 계산합니다":" — 직접 고른 모드"}. 에코 세팅도 이 모드 것을 씁니다. 눌러서 모드를 바꿀 수 있습니다`;
+  return `<span class="mbadge${auto?"":" fixed"}${m.icon?"":" noi"}" title="${esc(tip)}">${modeIcon(m)}<b>${auto?`<span class="auto">자동 </span>`:""}${esc(m.short)}</b><select data-mode="${esc(id)}" data-team="${ti}" aria-label="${esc((charMap[id]||{}).name||id)} ${ek?"에코 세팅":"공명 모드"}">${opts}</select></span>`}
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
 function renderFilter(){
   const box=$("#elFilter");
@@ -67,7 +68,7 @@ function synChips(t){
 const tip=document.createElement("div");tip.id="tip";tip.setAttribute("role","tooltip");document.body.appendChild(tip);
 function tipHTML(id){
   const c=charMap[id];if(!c)return"";
-  if(CharDB.hasModes(id))return CharDB.modes(id).map(m=>CharDB.withModes({[id]:m.i},()=>tipBody(id,m))).join("");
+  if(CharDB.hasModes(id)&&!CharDB.echoModes(id))return CharDB.modes(id).map(m=>CharDB.withModes({[id]:m.i},()=>tipBody(id,m))).join("");
   return tipBody(id,null);
 }
 function tipBody(id,mode){
@@ -455,9 +456,11 @@ window.mpDebug={specUp:(id,o)=>id?specUp.forChar(id):specUp.table(o||{}),teamCal
 let profId=null;
 function openProfile(id){if(profId!==id){pfTabSel=null;echoSel=null;echoEdit=null;echoCmp=null}profId=id;renderProfile();const d=$("#prof");if(!d.open)d.showModal();}
 // 공명 모드 전환: 모드마다 에코 세팅·스탯 직접 입력을 따로 저장한다. 화면의 점수·에코는 고른 모드 기준(CharDB.setView)
-function profModeBar(id){if(!CharDB.hasModes(id))return "";const cur=CharDB.viewMode(id),ms=CharDB.modes(id);
-  return `<div class="pf-mode"><span class="pf-mode-l">공명 모드</span><div class="seg2 mseg" role="group" aria-label="공명 모드">${ms.map(m=>`<button type="button" data-pmode="${m.i}" aria-pressed="${m.i===cur}" title="${esc(m.name)}${m.i===0?" (게임 기본 모드)":""}">${modeIcon(m)}${esc(m.short)}</button>`).join("")}</div>
-    <p class="pf-mode-n">${esc(ms[cur].name)}의 에코 세팅입니다. 모드마다 따로 저장하고, 파티 편성에서는 조합에 맞는 모드를 자동으로 골라 그 모드의 세팅으로 계산합니다.</p></div>`}
+function profModeBar(id){if(!CharDB.hasModes(id))return "";const cur=CharDB.viewMode(id),ms=CharDB.modes(id),ek=CharDB.echoModes(id),lab=ek?"에코 세팅":"공명 모드";
+  const note=ek?`${esc(ms[cur].name)}용 에코 세팅입니다. 세팅마다 따로 저장하고, 파티 편성에서는 강도가 높은 세팅을 자동으로 골라 계산합니다. 파티 칸의 배지를 눌러 직접 고를 수도 있습니다.`
+    :`${esc(ms[cur].name)}의 에코 세팅입니다. 모드마다 따로 저장하고, 파티 편성에서는 조합에 맞는 모드를 자동으로 골라 그 모드의 세팅으로 계산합니다.`;
+  return `<div class="pf-mode"><span class="pf-mode-l">${lab}</span><div class="seg2 mseg" role="group" aria-label="${lab}">${ms.map(m=>`<button type="button" data-pmode="${m.i}" aria-pressed="${m.i===cur}" title="${esc(m.name)}${m.i===0&&!ek?" (게임 기본 모드)":""}">${modeIcon(m)}${esc(ek?m.name:m.short)}</button>`).join("")}</div>
+    <p class="pf-mode-n">${note}</p></div>`}
 /* 에코 등급 아이콘 · 작은 등급 표시(아이콘 + 색 글자) */
 const gradeIcon=(gid,id)=>EchoDB.gradeIcon(gid,id?CharDB.regionNo(id):1); // 공명자 지역의 아이콘
 const gradeChip=(g,id)=>g?`<span class="egc eg-${g.id}"><img src="${gradeIcon(g.id,id)}" alt="">${esc(g.label)}</span>`:"—";
