@@ -142,4 +142,4 @@ body.dnd,body.dnd *{cursor:grabbing!important}
 .tok .mbadge{cursor:pointer}.tok .mbadge:hover{border-color:rgba(243,227,181,.8)}.tok .mbadge.fixed{border-color:#e6c36a;box-shadow:0 0 0 1px #e6c36a,0 1px 3px rgba(0,0,0,.45)}
 .tok .mbadge select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px;border:0;padding:0;margin:0}
 .tok .mbadge .auto{font-weight:400;opacity:.75}
-@media (max-width:560px){.tok .mbadge b{display:none}.tok .mbadge{padding:1px}}
+@media (max-width:560px){.tok .mbadge b{display:none}.tok .mbadge{padding:1px}.tok .mbadge.noi b{display:inline;font-size:10px;padding:0 2px}.tok .mbadge.noi .auto{display:none}}

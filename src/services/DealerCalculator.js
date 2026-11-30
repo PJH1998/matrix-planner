@@ -26,7 +26,7 @@
     // 측정 파티에 모드 공명자가 있으면 이 공명자가 가장 많이 받는 모드 조합으로 본다. 본인도 모드 공명자인데 모드별 dps가 없으면 본인 모드도 고른다
     refBuff(id){const key=id+"|"+this.db.modeOf(id);if(this.refBuffs[key]!=null)return this.refBuffs[key];const map=this.charMap(),team=(this.db.dpsTeam(id)||[]).filter(x=>map[x]&&x!==id);
       if(!team.length||!this.supports)return this.refBuffs[key]=1;
-      const free=[...team,...(this.db.hasModes(id)&&!this.db.modeHas(id,"dps")?[id]:[])];
+      const free=[...team.filter(x=>!(this.db.echoModes&&this.db.echoModes(x))),...(this.db.hasModes(id)&&!this.db.modeHas(id,"dps")?[id]:[])]; // 측정 파티는 기준 세팅이라 에코 세팅 공명자(릴리)는 모드를 나누지 않는다
       return this.refBuffs[key]=Math.max(...this.db.modeCombos(free).map(modes=>this.db.withModes(modes,()=>this.supports.referenceBuff(id,team))))}
     // 버프 전 한 바퀴 피해
     baseDamage(id){const dps=this.db.baseDps(id);if(!dps)return 0;const avg=this.averageDps();return avg*Math.pow(dps/avg,this.dpsExp)*this.rot(id)/this.refBuff(id)}

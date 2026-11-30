@@ -127,13 +127,8 @@ const bannerFails = await pool(BANNER_IDS, 3, async (id) => {
 });
 
 // 직접 넣은 이미지(img-manual/char|card|weapon/*.webp)가 있으면 encore.moe 이미지보다 우선한다.
+// 캐시 폴더에는 넣지 않고 출력 폴더에만 덮어쓴다. 캐시에 넣으면 img-manual 파일을 지워도 캐시에 남아 encore.moe 이미지로 돌아가지 않는다.
 const MANUAL = 'img-manual';
-for (const kind of ['char', 'card', 'weapon']) {
-  const src = path.join(MANUAL, kind);
-  if (!fs.existsSync(src)) continue;
-  fs.mkdirSync(path.join(CACHE, kind), { recursive: true });
-  for (const f of fs.readdirSync(src).filter((f) => f.endsWith('.webp'))) fs.copyFileSync(path.join(src, f), path.join(CACHE, kind, f));
-}
 
 const index = {};
 const BANNER_SET = new Set(BANNER_IDS);
@@ -143,7 +138,10 @@ for (const kind of ['char', 'card', 'weapon', 'set', 'mode', 'gacha', 'stand', '
   const files = fs.existsSync(src) ? fs.readdirSync(src).filter((f) => f.endsWith('.webp') && have(path.join(src, f)) && (!['gacha', 'stand', 'skin'].includes(kind) || BANNER_SET.has(f.replace(/\.webp$/, '')))) : [];
   fs.mkdirSync(path.join(OUT, kind), { recursive: true });
   for (const f of files) fs.copyFileSync(path.join(src, f), path.join(OUT, kind, f));
-  index[kind] = files.map((f) => f.replace(/\.webp$/, ''));
+  const manual = path.join(MANUAL, kind);
+  const extra = ['char', 'card', 'weapon'].includes(kind) && fs.existsSync(manual) ? fs.readdirSync(manual).filter((f) => f.endsWith('.webp')) : [];
+  for (const f of extra) fs.copyFileSync(path.join(manual, f), path.join(OUT, kind, f));
+  index[kind] = [...new Set([...files, ...extra])].map((f) => f.replace(/\.webp$/, ''));
 }
 fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index));
 
