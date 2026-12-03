@@ -118,6 +118,16 @@ test("기본 보유 캐릭터의 자동 추천 결과를 고정한다", () => {
   ]);
 });
 
+test("교환 단계에서도 정석 파트너를 지킨다", () => {
+  const app = loadCurrentApp();
+  // 카르티시아가 없으면 예전에는 양양·현령이 루시의 레베카를 가져가고(강도만 비교) 치사가 남았다
+  app.reset({ owned: { ...app.state().owned, cartethyia: false } });
+  const teams = app.recommend().map(team => team.slots.join("/"));
+  assert.ok(teams.includes("xuanling/chisa/suisui"), teams.join(", "));
+  assert.ok(teams.includes("lucy/rebecca/verina"), teams.join(", "));
+  assert.ok(teams.some(team => team.startsWith("camellya/sanhua/")), teams.join(", "));
+});
+
 test("루시와 레베카의 1+2+2 에코 세트를 순서대로 배정한다", () => {
   const app = loadCurrentApp();
   const expected = {
