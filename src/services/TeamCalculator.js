@@ -1,4 +1,5 @@
 (function(g){
+  const TUNE_KINDS=["tuneD","tuneW","tuneC"];
   /* 파티 강도 = Σ(딜러 한 바퀴 피해 × (1 + 받는 버프)) ÷ (Σ 딜러 한 바퀴 시간 + 서포터 1명당 7초)
                 × (1 + 파티 딜증) × (1 + 메커니즘·조합 시너지) × strengthScale
      딜러는 1:1로 더한다(서브 딜러도 자기 로테이션을 다 한다고 본다). 메인 = 개인 피해가 가장 큰 딜러(버프 대상·표시용).
@@ -65,8 +66,15 @@
     modeCandidates(id){const all=this.db.modes(id).map(m=>m.i),set=all.filter(i=>this.db.withModes({[id]:i},()=>!this.echoes.usesTrialStats(id)));return set.length?set:(this.db.echoModes&&this.db.echoModes(id)?[0]:all)}
     // 사용자가 이 파티에 고른 모드(team.modes). 모드 공명자이고 번호가 맞을 때만
     fixedModes(team){const out={},picked=team.modes||{};team.slots.forEach(id=>{if(!id||!this.db.hasModes(id))return;const i=picked[id];if(Number.isInteger(i)&&i>=0&&i<this.db.modes(id).length)out[id]=i});return out}
+    // 조화도 이탈 종류 맞추기(1.6.10): 메인 딜러(역할 dps)가 조화 밀집/파동/유지 대응이면, 서브·서포터 모드 공명자는 같은 종류를 거는 모드를 쓴다
+    // (Prydwen: 린네는 에이메스와 조화 파동, 루크 · 청소와 조화 밀집 / 안나는 에이메스와 조화 파동). 같은 종류 모드가 없으면 제한하지 않는다
+    tuneOf(map,id){return this.db.withModes(map,()=>(this.synOf(id).m||[]).filter(m=>TUNE_KINDS.includes(m)))}
+    tuneAligned(team,map){const roles=this.charMap(),mains=team.slots.filter(id=>id&&roles[id]&&roles[id].role==="dps");
+      const want=[...new Set(mains.flatMap(id=>this.tuneOf(map,id)))];if(!want.length)return true;
+      return Object.keys(map).filter(id=>!mains.includes(id)).every(id=>{const own=this.tuneOf(map,id);if(!own.length||own.some(m=>want.includes(m)))return true;
+        return !this.db.modes(id).some(mode=>this.tuneOf(Object.assign({},map,{[id]:mode.i}),id).some(m=>want.includes(m)))})}
     bestModes(team){const ids=team.slots.filter(id=>id&&this.db.hasModes(id));if(!ids.length)return {};const fixed=this.fixedModes(team),allow={};ids.forEach(id=>{allow[id]=fixed[id]!=null?[fixed[id]]:this.modeCandidates(id)});
-      const combos=this.db.modeCombos(ids).filter(map=>ids.every(id=>allow[id].includes(map[id])));if(combos.length<2)return combos[0]||{};
+      let combos=this.db.modeCombos(ids).filter(map=>ids.every(id=>allow[id].includes(map[id])));const aligned=combos.filter(map=>this.tuneAligned(team,map));if(aligned.length)combos=aligned;if(combos.length<2)return combos[0]||{};
       let best=combos[0],bestValue=null;combos.forEach(map=>{const value=this.db.withModes(map,()=>this.modeValue(team));
         if(!bestValue||value[0]>bestValue[0]*(1+1e-9)||(Math.abs(value[0]-bestValue[0])<=bestValue[0]*1e-9&&value[1]>bestValue[1]*(1+1e-9))){bestValue=value;best=map}});return best}
     // [시너지 보너스를 뺀 값, 넣은 값]

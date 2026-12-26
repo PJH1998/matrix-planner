@@ -77,7 +77,15 @@ test("파티 계산은 조합에 가장 좋은 모드를 고른다", () => {
   assert.deepEqual(modes(["aemeath", "lynae", "mornye"]), { aemeath: 0, lynae: 0 });
   assert.deepEqual(modes(["aemeath", "lynae", "mornye"], "negative"), { aemeath: 1, lynae: 0 });
   // 1.6.5: 세트 파티 효과를 전부 넣으면서 연소 모드 데니아의 오색찬란한 거품(다음 캐릭터 용융 피해 +25%)이 반영돼 조화 파동 에이메스 + 연소 데니아가 낫다
-  assert.deepEqual(modes(["chisa", "aemeath", "denia"], "tune"), { aemeath: 0, denia: 0 });
+  // 1.6.10: 불꽃 모드 에이메스에 Prydwen 불꽃 계산(불꽃 효과 피해 33%)을 넣어, 불꽃 데니아와 함께면 불꽃 모드가 낫다
+  assert.deepEqual(modes(["chisa", "aemeath", "denia"], "tune"), { aemeath: 1, denia: 0 });
+  // 1.6.10: 서브의 조화도 이탈 종류를 메인 딜러에 맞춘다 — 루크(조화 밀집) + 린네는 조화 밀집, 에이메스(조화 파동) + 안나는 조화 파동
+  assert.deepEqual(modes(["luuk", "lynae", "mornye"], "tune"), { lynae: 1 });
+  assert.deepEqual(modes(["aemeath", "anna", "mornye"], "tune"), { aemeath: 0, anna: 1 });
+  // 메인 딜러가 조화도 대응이 없으면(쇄명 — 합일) 제한하지 않는다
+  assert.deepEqual(modes(["suoming", "anna", "mornye"], "tune"), { anna: 0 });
+  // 불꽃 효과를 거는 파티원이 없으면 불꽃 모드 에이메스는 불꽃 효과 피해를 잃는다(needs)
+  assert.ok(app.teamCalc({ slots: ["aemeath", "lynae", "mornye"], buff: "negative", modes: { aemeath: 1 } }).needs.includes("aemeath"));
 });
 
 test("고른 모드가 다른 모드보다 강도가 낮지 않다", () => {
