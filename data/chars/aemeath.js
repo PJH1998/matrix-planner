@@ -12,9 +12,15 @@ MP.addChar({
       outro:{v:{all:10},cond:{m:["tuneW"],rx:1,v:{all:20}},noSelf:1}},
     {id:"burn",name:"공명 모드 · 불꽃",icon:"SP_RoleLabelFire",
       syn:{o:"에이메스를 제외한 파티 전체 피해 +10%, 불꽃 효과를 건 캐릭터는 +20% (20초)",ob:["all"],p:1,w:["lib"],m:["burn"]},
-      outro:{v:{all:10},cond:{m:["burn"],rx:1,v:{all:20}},noSelf:1}},
+      outro:{v:{all:10},cond:{m:["burn"],rx:1,v:{all:20}},noSelf:1},
+      // Prydwen 불꽃 모드 계산(데니아 · 치사 파티): other = 불꽃 효과 피해
+      profile:{basic:7.6,lib:57,echo:2.4,other:33},
+      dps:136670, rot:10.61, dpsTeam:["denia","chisa"],
+      // 불꽃 효과 폭발 피해는 파티원이 쌓은 불꽃 효과 스택에 비례한다 → 불꽃 효과를 거는 파티원이 없으면 그 몫(33%)을 거의 잃는다 (추정)
+      needs:{m:"burn",mul:0.67,txt:"불꽃 효과를 거는 파티원(불꽃 모드 데니아)이 없으면 불꽃 효과 폭발 피해가 거의 안 나온다"},
+      chain:[1,1.078,1.330,1.653,1.732,1.732,3.245]},
   ],
-  // 피해 비중(%) — 조화 파동 모드 기준(Prydwen 측정 파티: 린네·모니에)
+  // 피해 비중(%) — 조화 파동 모드 기준(Prydwen 측정 파티: 린네·모니에, other = 조화 파동 피해). 불꽃 모드 값은 modes[1]
   profile:{basic:8.3,lib:67.6,echo:2.6,other:21.4},
   // S0 기본 DPS
   dps:146568,
