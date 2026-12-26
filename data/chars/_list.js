@@ -9,7 +9,7 @@
      region                     지역 id(아래 MP.REGIONS). 출시 버전으로 정한다 — 에코 등급 아이콘을 그 지역 것으로 보여 준다
      syn   {o, ob, p, w, m}     반주·메커니즘 (출처: encore.moe 반주·고유 스킬 설명)
              o  반주 요약 / ob 반주 버프 대상(basic·heavy·skill·lib·echo·coord·el·all)
-             p  1이면 파티 전체 버프 / w 주력 피해 유형 / m 메커니즘(frost·burn·erosion·flare·frazzle·bane·anom·tuneD·tuneW·hack·unison·shield·echo·coord)
+             p  1이면 파티 전체 버프 / w 주력 피해 유형 / m 메커니즘(frost·burn·erosion·flare·frazzle·bane·anom·tuneD·tuneW·tuneC·hack·unison·shield·echo·coord)
      outro {v, cond, noSelf}    반주 버프 수치(%). cond: 파티에 메커니즘 m이 있으면 v 대신 cond.v
                                   (to:1 받는 쪽 본인이 m을 갖고 파티에 m 공명자 2명 이상 · rx:1 받는 쪽 본인이 m을 가짐)
                                 v 키: all 전체 피해 · el 같은 속성 피해 · basic 등 피해 유형 · frost·burn 등 이상 효과 피해 부스트(그 이상 효과를 거는 공명자만)
@@ -51,17 +51,17 @@
      wtype, weapons             무기 종류, 무기별 성능 [무기 id, 기준 재련, 성능 %] (Prydwen Build 탭)
      defaultWeaponId            기본 장착 추천 무기 id. 서포터는 전용 무기 또는 지원 운용 추천 무기
      supportWeapons             수치 근거가 있는 지원 무기 효율만 기재. 개인 피해용 weapons와 분리
-     teamWeaponBuff             무기가 파티 전원(장착자 포함)에게 주는 명시된 버프 {무기 id: [{atk|cd|echo: %, has?: [메커니즘]}]}
-                                atk 공격력 · cd 크리티컬 피해 · echo 에코 피해 보너스. has가 있으면 그 메커니즘을 가진 공명자만 받는다
+     teamWeaponBuff             무기가 파티 전원(장착자 포함)에게 주는 명시된 버프 {무기 id: [{atk|cd|echo|all: %, has?: [메커니즘]}]}
+                                atk 공격력 · cd 크리티컬 피해 · echo 에코 피해 보너스 · all 전체 피해 보너스. has가 있으면 그 메커니즘을 가진 공명자만 받는다
      pairs                      자동 추천 궁합 {상대 id: 가중치} (1 = 정석 파트너, 0.5~0.8 = 무난한 대체)
    ===================================================================== */
 (function(g){
 const LIST=[
  "hiyuki","lucilla","suisui","carlotta","zhezhi","lingyang","sanhua","baizhi","youhu",
- "mornye","aemeath","denia","jingran","lupa","galbrena","encore","changli","brant","mortefi","chixia",
+ "anna","mornye","aemeath","denia","jingran","lupa","galbrena","encore","changli","brant","mortefi","chixia",
  "hsin","suoming","augusta","rebecca","rover_e","calcharo","xiangliyao","yinlin","buling","yuanwu","lumi",
  "sigrika","ciaccona","cartethyia","iuno","qiuyuan","qingxiao","jiyan","rover_a","jianxin","aalto","yangyang",
- "shorekeeper","lynae","verina","luuk","jinhsi","phoebe","zani","lucy","rover_s","lily",
+ "lucielle","shorekeeper","lynae","verina","luuk","jinhsi","phoebe","zani","lucy","rover_s","lily",
  "chisa","xuanling","phrolova","cantarella","camellya","roccia","rover_h","danjin","taoqi"
 ];
 g.MP.CHAR_LIST=LIST;

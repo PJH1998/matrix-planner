@@ -10,7 +10,7 @@ const closeTo = (actual, expected, tolerance = 1e-10) => {
 test("기본 캐릭터 데이터와 대표 강도 결과를 고정한다", () => {
   const app = loadCurrentApp();
 
-  assert.equal(app.defaults().length, 61);
+  assert.equal(app.defaults().length, 63); // 1.6.9: 안나 · 루시엘 추가
   // 1.3.3: 딜러 점수 = 공명력, 서포터 점수 = 협주력(기준 세팅 = 100). 에코 미입력은 체험 세팅 기준 스탯
   closeTo(app.charScore("hiyuki"), 95.43983369313185);
   closeTo(app.charScore("cantarella"), 86.11000380911887);
@@ -105,16 +105,18 @@ test("기존 저장 데이터의 정규화 규칙을 고정한다", () => {
 test("기본 보유 캐릭터의 자동 추천 결과를 고정한다", () => {
   const teams = loadCurrentApp().recommend();
 
-  assert.equal(teams.length, 18);
+  assert.equal(teams.length, 19);
   // 1.6.5: 서브 딜러 교환 — 절지는 카를로타에게, 금희는 연무(협동 공격). 루미(빠른 협주 아님)는 사용감 감점
   // 1.6.6: 기준 속성 피해에 최고 무기 상시 효과를 넣어 마지막 두 파티(카를로타 · 기염) 순서가 바뀜
+  // 1.6.9: 안나 · 루시엘 추가(파티 19개). 에이메스 고정 조합 · 정석 서브가 린네 → 안나, 린네는 경연 · 루시엘과 갈브레나에게 간다
   assert.deepEqual(teams.map(team => `${team.slots.join("/")}:${team.buff}`), [
     "hiyuki/lucilla/suisui:negative", "hsin/suoming/lily:basic", "qingxiao/denia/mornye:tune",
-    "aemeath/lynae/mornye:tune", "augusta/iuno/shorekeeper:general", "phrolova/cantarella/roccia:general",
+    "aemeath/anna/mornye:tune", "augusta/iuno/shorekeeper:general", "phrolova/cantarella/roccia:general",
     "cartethyia/ciaccona/rover_a:general", "changli/brant/lupa:general", "xuanling/chisa/suisui:negative",
-    "sigrika/qiuyuan/lily:basic", "jingran/lynae/verina:tune", "jinhsi/yuanwu/shorekeeper:general",
-    "lucy/rebecca/verina:tune", "zani/phoebe/baizhi:negative", "xiangliyao/yinlin/buling:negative",
-    "camellya/sanhua/baizhi:general", "carlotta/zhezhi/buling:negative", "jiyan/mortefi/jianxin:general",
+    "sigrika/qiuyuan/lily:basic", "jingran/lynae/lucielle:tune", "jinhsi/yuanwu/shorekeeper:general",
+    "lucy/rebecca/verina:tune", "zani/phoebe/verina:negative", "galbrena/lynae/baizhi:tune",
+    "xiangliyao/yinlin/buling:negative", "camellya/sanhua/baizhi:general", "carlotta/zhezhi/buling:negative",
+    "jiyan/mortefi/jianxin:general",
   ]);
 });
 

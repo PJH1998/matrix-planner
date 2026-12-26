@@ -26,12 +26,15 @@ g.MP.CONDS={
   frost:{label:"서리 효과",scope:"team",m:["frost"]},
   frostKnot:{label:"서리의 매듭(히유키)",scope:"team",ids:["hiyuki"]},
   frostDmg:{label:"서리 효과 피해",scope:"char",dealer:1,mReq:["frost"],m:["frost"],w:["other"]},
+  burnDmg:{label:"불꽃 효과 피해",scope:"char",dealer:1,mReq:["burn"],m:["burn"],w:["other"]},
   anomDmg:{label:"이상 효과 피해",scope:"char",dealer:1,mReq:ANOM.concat("anom"),m:ANOM.concat("anom"),w:["other"]}, burn:{label:"불꽃 효과",scope:"team",m:["burn"]},
   erosion:{label:"풍식 효과",scope:"team",m:["erosion"]}, flare:{label:"전자 효과",scope:"team",m:["flare"]},
   frazzle:{label:"광학 효과",scope:"team",m:["frazzle"]}, bane:{label:"암흑 효과",scope:"team",m:["bane"]},
-  tunability:{label:"조화도 이탈",scope:"team",m:["tuneD","tuneW","hack"]}, // 조화 밀집 · 이탈, 조화 파동 · 이탈, 해킹 · 이탈(루시·레베카)
-  tuneD:{label:"조화 밀집",scope:"team",m:["tuneD"]}, tuneW:{label:"조화 파동",scope:"team",m:["tuneW"]},
+  tunability:{label:"조화도 이탈",scope:"team",m:["tuneD","tuneW","tuneC","hack"]}, // 조화 밀집 · 이탈, 조화 파동 · 이탈, 조화 유지 · 이탈(4.0), 해킹 · 이탈(루시·레베카)
+  tuneD:{label:"조화 밀집",scope:"team",m:["tuneD"]}, tuneW:{label:"조화 파동",scope:"team",m:["tuneW"]}, tuneC:{label:"조화 유지",scope:"team",m:["tuneC"]},
+  tuneCSelf:{label:"조화 유지 · 이탈을 건 공명자",scope:"char",dealer:1,m:["tuneC"]},
   tuneWSelf:{label:"조화 파동 피해를 준 공명자",scope:"char",dealer:1,m:["tuneW"]},
+  tuneWDmg:{label:"조화 파동 피해",scope:"char",dealer:1,mReq:["tuneW"],m:["tuneW"],w:["other"]}, // 조화 파동 피해(대응·이탈 피해)는 피해 비중 other에 들어 있다
   hack:{label:"해킹",scope:"char",m:["hack"]},
   unison:{label:"합일",scope:"char",m:["unison"],min:2}, // 합일 대응: 합일 공명자 본인만, 파티에 합일 공명자가 2명 이상일 때
   shield:{label:"실드",scope:"team",m:["shield"]},
