@@ -6,13 +6,14 @@ import { loadCurrentApp } from "./helpers/load-current-app.mjs";
 // 1.4 공명 모드: 루실라·에이메스·데니아·여우의 별자리·린네는 모드마다 반주·메커니즘·에코 세팅을 따로 갖는다
 test("공명 모드 공명자와 게임 공식 명칭", () => {
   const app = loadCurrentApp();
-  assert.deepEqual(app.modeIds(), ["lucilla", "aemeath", "denia", "hsin", "lynae", "lily"]);
+  assert.deepEqual(app.modeIds(), ["lucilla", "anna", "aemeath", "denia", "hsin", "lynae", "lily"]);
   const names = id => app.modes(id).map(m => m.name);
   assert.deepEqual(names("lucilla"), ["공명 모드 · 서리", "공명 모드 · 에코"]);
   assert.deepEqual(names("aemeath"), ["공명 모드 · 조화 파동", "공명 모드 · 불꽃"]);
   assert.deepEqual(names("denia"), ["공명 모드 · 불꽃", "공명 모드 · 조화 밀집"]);
   assert.deepEqual(names("hsin"), ["공명 모드 · 합일", "공명 모드 · 전자"]);
   assert.deepEqual(names("lynae"), ["공명 모드 · 조화 파동", "공명 모드 · 조화 밀집"]);
+  assert.deepEqual(names("anna"), ["공명 모드 · 조화 유지", "공명 모드 · 조화 파동"]);
   assert.deepEqual(app.modes("lucilla").map(m => m.short), ["서리", "에코"]);
   assert.ok(app.modes("hsin").every(m => m.icon));
 });

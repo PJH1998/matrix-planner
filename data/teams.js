@@ -14,7 +14,7 @@ MP.TEAM_PRESETS=[
  ["hiyuki","lucilla","suisui"],
  ["hsin","suoming","lily"],        // 릴리 합일 버프
  ["qingxiao","denia","mornye"],
- ["aemeath","lynae","mornye"],
+ ["aemeath","anna","mornye"],     // 4.0: 안나가 린네보다 세다 (공식 공략 · Prydwen 최고 조합)
  ["augusta","iuno","shorekeeper"],
  ["phrolova","cantarella","roccia"],
  ["cartethyia","ciaccona","rover_a"],

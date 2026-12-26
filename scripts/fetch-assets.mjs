@@ -37,9 +37,12 @@ const MP = ctx.window.MP;
 MP.CHAR_LIST.forEach((id) => run(`data/chars/${id}.js`));
 const have = (f) => fs.existsSync(f) && fs.statSync(f).size > 0;
 
+// api-v2 리소스 서버에 새 이미지가 늦게 올라올 때가 있다(4.0 무기 아이콘). 그때는 encore.moe 사이트가 쓰는 s3 저장소에서 받는다
+const MIRROR = (url) => url.replace('https://api-v2.encore.moe/resource/', 'https://s3-storage-api.encore.moe/resource/');
 async function download(url, dest) {
   if (have(dest)) return;
-  const r = await fetch(url, { headers: UA });
+  let r = await fetch(url, { headers: UA });
+  if (!r.ok && MIRROR(url) !== url) r = await fetch(MIRROR(url), { headers: UA });
   if (!r.ok) throw new Error(`${r.status} ${url}`);
   const buf = Buffer.from(await r.arrayBuffer());
   fs.mkdirSync(path.dirname(dest), { recursive: true });

@@ -16,7 +16,7 @@ CharDB.check();
 const DEFAULT_CHARS=CharDB.defaults(); // 기본 공명자 목록 {id,name,el,rar,role}
 
 const DT={basic:"일반 공격",heavy:"강공격",skill:"공명 스킬",lib:"공명 해방",echo:"에코 어빌리티",coord:"협동 공격",all:"전체 피해"};
-const MT={frost:"서리 효과",burn:"불꽃 효과",erosion:"풍식 효과",flare:"전자 효과",frazzle:"광학 효과",bane:"암흑 효과",anom:"이상 효과",tuneD:"조화 밀집",tuneW:"조화 파동",hack:"해킹",unison:"합일",shield:"실드",echo:"에코",coord:"협동 공격"};
+const MT={frost:"서리 효과",burn:"불꽃 효과",erosion:"풍식 효과",flare:"전자 효과",frazzle:"광학 효과",bane:"암흑 효과",anom:"이상 효과",tuneD:"조화 밀집",tuneW:"조화 파동",tuneC:"조화 유지",hack:"해킹",unison:"합일",shield:"실드",echo:"에코",coord:"협동 공격"};
 const ANOM=BossDB.anom();
 
 // 파워 서킷·보스 효과 조건 표(data/conds.js)

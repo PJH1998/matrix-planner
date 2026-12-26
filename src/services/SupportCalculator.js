@@ -56,7 +56,8 @@
         buffs.forEach(buff=>{if(buff.has&&!this.db.has(receiver,buff.has))return;
           if(buff.atk)amount+=buff.atk/100/this.atkBase;
           if(buff.cd){const crit=context.combatCrit(receiver),cr=Math.min(100,Math.max(0,crit.cr))/100;amount+=(cr*buff.cd/100)/(1+cr*(crit.cd/100-1))}
-          if(buff.echo)amount+=buff.echo/100*this.db.typeShare(receiver,"echo")/this.config.bonusBase});
+          if(buff.echo)amount+=buff.echo/100*this.db.typeShare(receiver,"echo")/this.config.bonusBase;
+          if(buff.all)amount+=buff.all/100/this.config.bonusBase});
         out.push({kind:"weapon",to:receiver,e:amount,weapon})});
       return out}
     /* 파티원에게 주는 버프를 gain[받는 공명자]에 더하고, 화면용 내역을 result.supx · setx · weaponx에 남긴다. */
