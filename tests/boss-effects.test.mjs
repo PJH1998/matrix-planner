@@ -22,6 +22,27 @@ test("조화도 파괴 중첩은 모니에의 부조화 수치 누적 효율 증
   near(m(["qingxiao", "denia", "mornye"], { denia: 1 }), 1.5); // +120% → 유지율 최대 1
 });
 
+// 1.6.11: 모니에 · 루시엘은 조화도 이탈에 대응만 한다. 이탈을 거는 파티원이 없으면 이탈 효과를 받지 않는다
+test("대응만 하는 서포터는 조화도 이탈을 거는 것으로 세지 않는다", () => {
+  const app = loadCurrentApp();
+  app.reset({ growth: { mornye: { stats: { er: 260 } }, lucielle: { stats: { er: 260 } } } });
+  const boss = cond => ({ name: "테스트", effects: [{ dmg: 50, cond }] });
+  const mul = (slots, cond, modes) => app.bossMul({ slots, buff: null, modes }, boss(cond));
+  for (const slots of [["zani", "phoebe", "lucielle"], ["zani", "phoebe", "mornye"], ["zani", "mornye", "lucielle"]])
+    for (const cond of ["tunability", "tuneD", "tuneW", "tuneC"]) near(mul(slots, cond), 1);
+  near(mul(["suoming", "anna", "lucielle"], "tuneC", { anna: 0 }), 1.5); // 안나가 이탈을 건다
+  near(mul(["qingxiao", "denia", "mornye"], "tuneD", { denia: 1 }), 1.5);
+  near(mul(["qingxiao", "denia", "lucielle"], "tuneC", { denia: 1 }), 1); // 조화 밀집만 있고 조화 유지는 없다
+  // 서포터끼리는 서로의 이탈 조건을 채우지 않는다 (간섭 표기 · 조화 시너지)
+  const both = app.teamCalc({ slots: ["zani", "mornye", "lucielle"], buff: null });
+  assert.deepEqual(both.supx, []);
+  assert.equal(both.syn, 0);
+  // 이탈을 거는 딜러가 있으면 서포터 버프와 시너지는 그대로 들어간다
+  const team = app.teamCalc({ slots: ["qingxiao", "denia", "mornye"], buff: null });
+  assert.ok(team.supx.some(x => x.from === "mornye" && x.to === "qingxiao"));
+  assert.ok(team.syn > 0);
+});
+
 // 시길룸 「항로 이탈」: 이름이 다른 에코 어빌리티 수만큼 중첩 (공명자 1명당 1 + 스킬이 에코 어빌리티로 간주되는 횟수)
 test("항로 이탈 중첩은 이름이 다른 에코 어빌리티 수를 센다", () => {
   const app = loadCurrentApp();
