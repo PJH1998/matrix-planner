@@ -57,7 +57,7 @@ window.MATRIX_CYCLE={
   {id:"basic",name:"기본 피해 강화",type:"에코 어빌리티 · 합일 · 실드",effects:[{text:"에코 어빌리티 피해 +65%",dmg:65,cond:"echo"},{text:"합일 대응 발동 시 주는 피해 +25% (30초)",dmg:25,cond:"unison",up:0.8},{text:"실드 획득 시 피해 +25% (2초)",dmg:25,cond:"shield",up:0.3}]},
   {id:"tune",name:"조화도 파괴 강화",type:"조화",effects:[{text:"조화도 이탈 부여 시 파티 전체 피해 +25% (30초)",dmg:25,cond:"tunability"},{text:"조화 유지 · 이탈 부여 시 파티 전체 피해 +20% (30초)",dmg:20,cond:"tuneC"},{text:"조화 유지 · 이탈을 건 공명자가 주는 피해 +30% (30초)",dmg:30,cond:"tuneCSelf"},{text:"조화 파동 · 이탈을 건 공명자가 주는 피해 +30% (30초)",dmg:30,cond:"tuneWSelf"}]}
  ],
- vigor2:["shorekeeper","mornye","verina","suisui","baizhi","buling","lily"],
+ vigor2:["shorekeeper","mornye","verina","suisui","baizhi","buling","lily","lucielle"],
  emergency:{id:"rebecca",extraVigor:1,note:"이번 페이즈 한정 배치 횟수 +1"},
  dmgBonus:{roccia:20,brant:25,cantarella:25,camellya:25,phoebe:20,carlotta:25,zhezhi:20,yinlin:20,jinhsi:25,changli:25,jiyan:25,xiangliyao:25},
  partyBonus:{

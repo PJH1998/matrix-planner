@@ -21,6 +21,8 @@
      modeKind                   (선택) "echo" = 게임 공명 모드가 아니라 파티별 에코 세팅만 나눈다(릴리: 합일 파티 / 에코 파티).
                                 modes[]에 {id, name, short}만 적고, 화면에는 「에코 세팅」으로 보인다. icon 없음
      offTune                    (선택) 파티 전체 부조화 수치 누적 효율 증가(%) — 숫자 또는 0~6체인 표. 조화도 파괴를 더 자주 하게 한다(보스 효과 upBy:"offTune")
+     tuneRespond                (선택) 1 = syn.m의 조화 종류(tuneD·tuneW·tuneC)에 대응만 하고 이탈을 직접 걸지 않는다(모니에·루시엘).
+                                이탈을 걸어야 켜지는 효과(파워 서킷·보스 효과·supCond의 C.has)에서 세지 않는다
      echoExtra                  (선택) 스킬이 에코 어빌리티 발동으로 간주되는 횟수(이름이 다른 에코로 셈) — 보스 효과 stack(시길룸 「항로 이탈」)
      shieldUp                   (선택) 실드 유지율 0~1 — 실드 조건 효과(파워 서킷 등)의 유지율로 쓴다. 파티 중 가장 높은 값
      profile                    피해 비중(%) — Prydwen Calculations Damage Profile. other = 이상 효과·조화도 파괴 등
@@ -32,7 +34,7 @@
      buffChain                  서포터 0~6체인 버프 배율(amp·supCond에 곱함). 없으면 공통표. supCond가 C.chain을 직접 쓰면 모두 1
      amp                        서포터(·일부 서브)의 파티 딜증(%) 추정치
      supCond(x, ids, main, C)   서포터 조건부 보정. 파티 ids의 공명자 x가 받는 추가 피해 {a, t}.
-                                다른 공명자 정보는 C(중개자 컨텍스트)로만 읽는다: C.el(id) · C.has(id, 메커니즘[]) · C.share(id, 피해유형) · C.BONUS_BASE
+                                다른 공명자 정보는 C(중개자 컨텍스트)로만 읽는다: C.el(id) · C.has(id, 메커니즘[] — 직접 거는 것만) · C.share(id, 피해유형) · C.BONUS_BASE
      needs {m, mul, txt}        파티에 메커니즘 m을 가진 다른 공명자가 없으면 피해 × mul
      base                       90레벨 기본 [HP, 공격력, 방어력] (encore.moe)
      ijk                        '이 정도면 잘 키웠다' 기준 스탯 {main:[atk|hp, 값], cr, cd, el(3코 속성 개수), cfg, node}

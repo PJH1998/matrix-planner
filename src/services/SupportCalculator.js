@@ -16,7 +16,7 @@
        refCrit: 주는 쪽은 내 세팅, 받는 쪽 크리티컬만 이잘키 기준(협주력 계산용) */
     supportContext(mode){const ref=mode==="ref",refCrit=ref||mode==="refCrit",db=this.db,echoes=this.echoes;
       const refStat=(id,k)=>{const targets=db.supportTargets(id)||{},guide=db.guide(id)||{};return targets[k]!=null?+targets[k]:guide[k]!=null?+guide[k]:(k==="er"?100:0)};
-      return {el:id=>(this.charMap()[id]||{}).el,has:(id,ms)=>db.has(id,ms),share:(id,k)=>db.share(id,k),
+      return {el:id=>(this.charMap()[id]||{}).el,has:(id,ms)=>db.applies(id,ms),share:(id,k)=>db.share(id,k),
         stat:ref?refStat:(id,k)=>echoes.finalStats(id)[k]||0,
         chain:ref?()=>0:id=>echoes.chainOf(id),
         combatCrit:refCrit?id=>{const ijk=echoes.ijkOf(id);return {cr:ijk.cr,cd:ijk.cd}}:id=>{const s=echoes.finalStats(id);return {cr:s.cr,cd:s.cd}},

@@ -49,7 +49,9 @@
         (source.ob||[]).filter(type=>this.anomalies.includes(type)&&(target.m||[]).includes(type)).forEach(type=>hit.push(this.mechanicLabels[type]+" 피해"));
         if((source.ob||[]).includes("el")&&cf.el===ct.el&&(target.w||[]).length)hit.unshift(this.elementLabels[ct.el]+" 피해");
         if(hit.length)out.push({k:"outro",from,to,n:hit.length,txt:`${cf.name} → ${ct.name} · ${hit.join("·")}`})};
-      outro(a,b,sa,sb,ca,cb);outro(b,a,sb,sa,cb,ca);const ma=sa.m||[],mb=sb.m||[],shared=ma.filter(type=>mb.includes(type));
+      outro(a,b,sa,sb,ca,cb);outro(b,a,sb,sa,cb,ca);const ma=sa.m||[],mb=sb.m||[],
+        // 조화 종류는 둘 중 한 명이라도 이탈을 걸어야 연결된다(대응만 하는 모니에·루시엘끼리는 연결하지 않음)
+        shared=ma.filter(type=>mb.includes(type)&&(!TUNE_KINDS.includes(type)||this.db.applies(a,[type])||this.db.applies(b,[type])));
       if(ma.includes("anom")&&!mb.includes("anom"))shared.push(...mb.filter(type=>this.anomalies.includes(type)));
       if(mb.includes("anom")&&!ma.includes("anom"))shared.push(...ma.filter(type=>this.anomalies.includes(type)));
       const needsCoord=id=>((this.db.needs(id)||{}).m)==="coord";

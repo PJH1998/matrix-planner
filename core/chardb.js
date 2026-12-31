@@ -11,6 +11,7 @@
 (function(g){
   const MP=g.MP;const R=MP._chars;
   const DT_KEYS=["basic","heavy","skill","lib","echo"];
+  const TUNE_KINDS=["tuneD","tuneW","tuneC"];
   const EMPTY_SYN={o:"",ob:[],w:[],m:[]};
   let roster={};const cache={syn:{}};
   const raw=id=>R[id]||{};
@@ -53,6 +54,8 @@
       const p=pick(id,"profile");if(!c||c.syn||c.role!=="dps"||!p)return cache.syn[key]=base;
       const w=DT_KEYS.filter(k=>(p[k]||0)>=20).sort((a,b)=>p[b]-p[a]);return cache.syn[key]=w.length?Object.assign({},base,{w}):base},
     has:(id,ms)=>(DB.syn(id).m||[]).some(m=>ms.includes(m)),
+    // 메커니즘을 적에게 거는 공명자인지. has와 달리, 조화도 이탈에 대응만 하는 공명자(tuneRespond — 모니에·루시엘)의 조화 종류는 세지 않는다
+    applies:(id,ms)=>(DB.syn(id).m||[]).some(m=>ms.includes(m)&&!(raw(id).tuneRespond&&TUNE_KINDS.includes(m))),
     outro:id=>{const c=cur(id);return (c&&c.outroV)||pick(id,"outro")||null},
     shieldUp:id=>+raw(id).shieldUp||0,
     // 파티 전체 부조화 수치 누적 효율 증가(%). 숫자 또는 0~6체인 표
