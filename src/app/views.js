@@ -54,6 +54,7 @@ function synChips(t){
   const pb={};r.links.filter(l=>l.party).forEach(l=>{(pb[l.from]=pb[l.from]||[]).push(l)});
   Object.entries(pb).forEach(([g,ls])=>h+=`<span class="chip syn" title="파티 버프: ${esc(synOf(g).o||"")}">${esc(nm(g))} 파티 버프 +${Math.round(Math.max(...ls.map(l=>l.e))*100)}%</span>`);
   r.setx.filter(l=>Math.abs(l.e)>=0.01).forEach(l=>h+=`<span class="chip syn" title="에코 세트 효과(기준 세트 대비)${l.t.length?": "+esc(l.t.join(", ")):""}">${esc(nm(l.from))} 세트 → ${esc(nm(l.to))} ${l.e>0?"+":""}${Math.round(l.e*100)}%</span>`);
+  r.partyx.filter((l,i,a)=>a.findIndex(x=>x.from===l.from&&x.t===l.t)===i).forEach(l=>h+=`<span class="chip syn" title="${esc(l.t)}">${esc(nm(l.from))} 파티 버프 +${Math.round(l.e*100)}%</span>`);
   r.supx.filter(l=>l.e>=0.01).forEach(l=>h+=`<span class="chip syn" title="서포터 조건부 효과(추정): ${esc(l.t.join(", "))}">${esc(nm(l.from))} → ${esc(nm(l.to))} +${Math.round(l.e*100)}%</span>`);
   r.needs.forEach(id=>{const nd=CharDB.needs(id);h+=`<span class="chip" title="이 메커니즘을 가진 파티원이 없어 피해를 ×${nd.mul}로 계산합니다(추정)">${esc(nm(id))}: ${esc(nd.txt)}</span>`});
   if(r.weak.length)h+=`<span class="chip" title="서포터 없는 파티에서 다른 둘에게 반주 이득을 거의 못 받는 공명자는 피해 비중을 ×${NOSYN_W}로 낮춰 계산합니다">반주 시너지 없음: ${esc(r.weak.map(nm).join(", "))}</span>`;

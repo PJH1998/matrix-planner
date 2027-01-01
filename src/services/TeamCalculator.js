@@ -85,7 +85,7 @@
     // 파티 team에 고른 모드로 fn을 실행한다(화면에서 파티 카드를 그릴 때)
     inModes(team,fn){const cached=this.cache.get(team);return this.db.withModes(cached&&cached.modes?cached.modes:this.bestModes(team),fn)}
     teamCalc(team){const modes=this.bestModes(team);return this.db.withModes(modes,()=>Object.assign(this.teamCalcRaw(team),{modes}))}
-    teamCalcRaw(team){const ids=team.slots.filter(Boolean),result={base:0,circuit:0,amp:0,syn:0,total:0,main:null,gain:{},links:[],weak:[],needs:[],supx:[],setx:[],weaponx:[],parts:[],time:0};if(!ids.length)return result;
+    teamCalcRaw(team){const ids=team.slots.filter(Boolean),result={base:0,circuit:0,amp:0,syn:0,total:0,main:null,gain:{},links:[],weak:[],needs:[],supx:[],partyx:[],setx:[],weaponx:[],parts:[],time:0};if(!ids.length)return result;
       const main=this.mainDps(team),map=this.charMap();result.main=main;const outro=this.outroMap(ids,main);result.gain=outro.gain;result.links=outro.links;
       this.characters.supports.teamBuffs(ids,main,outro.gain,result);
       const noSupport=!ids.some(id=>map[id].role==="support");let damage=0,circuitDamage=0,time=0;
