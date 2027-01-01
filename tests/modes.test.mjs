@@ -141,3 +141,41 @@ test("릴리는 에코 세팅 2개를 따로 저장하고, 파티마다 강도�
   // 파티 칸에서 직접 고른 세팅은 그대로 쓴다
   assert.equal(app.teamCalc({ slots: team, buff: null, modes: { lily: 1 } }).modes.lily, 1);
 });
+
+// 1.6.12: 린네 파티 버프 · 체인으로 늘어나는 반주
+test("린네의 공명 해방 · 전용 무기 버프를 파티 전원이 받는다", () => {
+  const app = loadCurrentApp();
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+  const calc = () => app.teamCalc({ slots: ["aemeath", "lynae", "mornye"], buff: null });
+  const weapon = r => r.weaponx.filter(x => x.from === "lynae");
+  const signature = calc();
+  for (const list of [signature.partyx, weapon(signature)]) {
+    assert.deepEqual(list.map(x => x.to), ["aemeath", "lynae", "mornye"]);
+    list.forEach(x => near(x.e, 0.24 / 1.9));
+  }
+  // 다른 무기를 끼면 무기 버프만 사라진다
+  app.reset({ growth: { lynae: { wid: 21030015 } } });
+  const standard = calc();
+  assert.equal(weapon(standard).length, 0);
+  assert.equal(standard.partyx.length, 3);
+});
+
+test("반주 체인 버프는 그 체인부터, 모드에 맞게 더한다", () => {
+  const app = loadCurrentApp();
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+  const outro = (id, chain, main = "aemeath", modes) => {
+    app.reset({ growth: { [id]: { chain } } });
+    return app.teamCalc({ slots: [main, id, "mornye"], buff: null, modes }).links.find(x => x.from === id && x.to === main).e;
+  };
+  const lynae = outro("lynae", 0), anna = outro("anna", 0), concord = outro("anna", 0, "suoming", { anna: 0 });
+  near(outro("lynae", 1), lynae);
+  near(outro("lynae", 2), lynae + 0.25);
+  near(outro("anna", 1), anna);
+  near(outro("anna", 2), anna + 0.21);          // 조화 파동: 피의 각성 피해 보너스 +40%
+  near(outro("anna", 6), anna + 0.21 + 0.25);
+  near(outro("anna", 2, "suoming", { anna: 0 }), concord);   // 조화 유지: 2체인은 조화도 파괴 증폭뿐
+  near(outro("anna", 6, "suoming", { anna: 0 }), concord + 0.25);
+  // Prydwen 측정 파티의 버프는 0체인 기준이라 파티원 체인을 올려도 바뀌지 않는다
+  app.reset(); const base = app.refBuff("aemeath");
+  app.reset({ growth: { lynae: { chain: 6 } } }); near(app.refBuff("aemeath"), base);
+});

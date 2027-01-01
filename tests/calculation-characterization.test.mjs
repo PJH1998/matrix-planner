@@ -35,12 +35,14 @@ test("대표 파티의 메인 딜러와 점수를 고정한다", () => {
   const expected = [
     // 1.5.1: 체험 세팅 스탯에 장착 무기와 최고 무기의 스탯 차이를 더한다(산화 4성 무기)
     // 1.6.5: 반주 「부스트」를 1.9로 나누지 않는다 · 세트 파티 효과 전부 반영 · Prydwen 측정 파티의 세트 버프도 뺀다
-    ["camellya", 27.667380419609962, 36.66654179563288],
+    // 1.6.12: 카멜리아는 Prydwen이 린네 · 모니에와 잰 값이라, 새로 넣은 린네 파티 버프(공명 해방 24 + 무기 24)를 빼서 내려감
+    ["camellya", 24.321730759716072, 32.19742297994662],
     // 1.4: 공명 모드 공명자는 파티마다 한 모드로 계산한다(데니아 조화 밀집, 여우의 별자리 전자 — 이상 효과 서킷)
     // 1.6.10: 조화 밀집 모드 데니아에 Prydwen 조화 밀집 계산(DPS 61,518)을 쓴다. 전에는 불꽃 모드 값(83,102)을 같이 썼다
     ["qingxiao", 62.161551469537564, 77.70193933692195],
     // 1.6.4: 경연은 공격력 계수 + HP 변환(HP 50,000 상한) — 체험 세팅 공격력은 가이드 값(HP 변환 포함)
-    ["jingran", 61.72409928701196, 68.38813946883994],
+    // 1.6.12: 같은 파티의 유노도 린네 · 모니에와 잰 값이라 내려감
+    ["jingran", 59.63721863591881, 66.06878031321502],
     ["hsin", 57.6034410714534, 89.28533366075278],
   ];
 
@@ -56,8 +58,9 @@ test("대표 파티의 메인 딜러와 점수를 고정한다", () => {
   // 1.6.5: 위 반주·세트 수정으로 경연·여우의 별자리 파티가 내려감(측정 파티 세트 버프를 빼서)
   // 1.6.6: 기준 속성 피해에 최고 무기 상시 효과 반영(여우의 별자리 파티 소폭 변화)
   // 1.6.10: 조화 밀집 데니아 DPS 보정으로 청소 파티가 내려감
-  closeTo(simulation.progress, 6.40375268996255);
-  closeTo(simulation.total, 38706.41842647552);
+  // 1.6.12: 카멜리아 · 경연(유노) 파티가 내려간 만큼 줄어듦
+  closeTo(simulation.progress, 6.318687466416149);
+  closeTo(simulation.total, 37921.12818215399);
   assert.equal(simulation.bad, 0);
 });
 
@@ -111,14 +114,15 @@ test("기본 보유 캐릭터의 자동 추천 결과를 고정한다", () => {
   // 1.6.5: 서브 딜러 교환 — 절지는 카를로타에게, 금희는 연무(협동 공격). 루미(빠른 협주 아님)는 사용감 감점
   // 1.6.6: 기준 속성 피해에 최고 무기 상시 효과를 넣어 마지막 두 파티(카를로타 · 기염) 순서가 바뀜
   // 1.6.9: 안나 · 루시엘 추가(파티 19개). 에이메스 고정 조합 · 정석 서브가 린네 → 안나, 린네는 경연 · 루시엘과 갈브레나에게 간다
+  // 1.6.12: 린네 파티 버프 반영 — 린네가 든 두 파티가 올라가 순서와 남는 서포터(벨리나 · 설지 · 감심) 배정이 바뀜
   assert.deepEqual(teams.map(team => `${team.slots.join("/")}:${team.buff}`), [
     "hiyuki/lucilla/suisui:negative", "hsin/suoming/lily:basic", "qingxiao/denia/mornye:tune",
     "aemeath/anna/mornye:tune", "augusta/iuno/shorekeeper:general", "phrolova/cantarella/roccia:general",
     "cartethyia/ciaccona/rover_a:general", "changli/brant/lupa:general", "xuanling/chisa/suisui:negative",
-    "sigrika/qiuyuan/lily:basic", "jingran/lynae/lucielle:tune", "jinhsi/yuanwu/shorekeeper:general",
-    "lucy/rebecca/verina:tune", "zani/phoebe/verina:negative", "galbrena/lynae/baizhi:tune",
-    "xiangliyao/yinlin/buling:negative", "camellya/sanhua/baizhi:general", "carlotta/zhezhi/buling:negative",
-    "jiyan/mortefi/jianxin:general",
+    "jingran/lynae/lucielle:tune", "sigrika/qiuyuan/lily:basic", "jinhsi/yuanwu/shorekeeper:general",
+    "lucy/rebecca/verina:tune", "galbrena/lynae/verina:tune", "zani/phoebe/baizhi:negative",
+    "xiangliyao/yinlin/buling:negative", "camellya/sanhua/jianxin:general", "jiyan/mortefi/baizhi:general",
+    "carlotta/zhezhi/buling:negative",
   ]);
 });
 

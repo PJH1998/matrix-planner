@@ -9,17 +9,19 @@ MP.addChar({
   // 반주 수치에는 「피의 각성」(일반 공격 4단 → 반주로 다음 캐릭터에게 피해 보너스 최대 40%, 16초)을 부스트로 환산해 더한다: 40 ÷ 1.9 ≈ 21
   // (반주 버프는 bonusBase로 나누지 않으므로, 피해 보너스인 피의 각성만 여기서 미리 나눠 둔다). 조화도 파괴 증폭은 수치로 옮기지 않는다
   // 피해 비중·DPS는 Prydwen Calculations(2026-12, 모드별 계산): 조화 유지 = 쇄명·모니에 파티, 조화 파동 = 에이메스·모니에 파티
+  // 체인(outro.chain): 2체인 = 조화 파동 모드의 피의 각성 피해 보너스 +40% 추가(÷ 1.9 ≈ 21), 6체인 = 피의 각성을 받은 캐릭터 전체 피해 부스트 +25%
+  // (조화 유지 모드의 2체인은 조화도 파괴 증폭뿐이라 넣지 않는다)
   modes:[
     {id:"tuneC",name:"공명 모드 · 조화 유지",icon:"SP_RoleLabelI10",
       syn:{o:"다음 캐릭터 전체 피해 +15%, 일반 공격 피해 +25% (16초) · 피의 각성: 피해 보너스 +40%",ob:["all","basic"],w:["basic"],m:["tuneC"]},
-      outro:{v:{all:36,basic:25}},
+      outro:{v:{all:36,basic:25},chain:[{chain:6,v:{all:25}}]},
       profile:{basic:30.6,skill:5.4,lib:12.9,intro:1.7,echo:2.5,other:46.8},
       dps:67245, dpsTeam:["suoming","mornye"],
       chain:[1,1.062,1.062,1.257,1.323,1.393,2.211],
       sets:[["욕망의 핏빛 가시관",5]]},
     {id:"tuneW",name:"공명 모드 · 조화 파동",icon:"SP_RoleLabelI1",
       syn:{o:"다음 캐릭터 전체 피해 +15%, 그 캐릭터가 조화 파동 · 이탈을 걸면 +40% (16초) · 피의 각성: 피해 보너스 +40%",ob:["all"],w:["basic"],m:["tuneW"]},
-      outro:{v:{all:36},cond:{m:["tuneW"],rx:1,v:{all:61}}},
+      outro:{v:{all:36},cond:{m:["tuneW"],rx:1,v:{all:61}},chain:[{chain:2,v:{all:21}},{chain:6,v:{all:25}}]},
       profile:{basic:32.2,skill:5.8,lib:13.7,intro:1.8,echo:2.9,other:43.5},
       dps:73158, dpsTeam:["aemeath","mornye"],
       chain:[1,1.065,1.065,1.271,1.335,1.408,2.263],

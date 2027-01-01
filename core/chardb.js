@@ -57,6 +57,8 @@
     // 메커니즘을 적에게 거는 공명자인지. has와 달리, 조화도 이탈에 대응만 하는 공명자(tuneRespond — 모니에·루시엘)의 조화 종류는 세지 않는다
     applies:(id,ms)=>(DB.syn(id).m||[]).some(m=>ms.includes(m)&&!(raw(id).tuneRespond&&TUNE_KINDS.includes(m))),
     outro:id=>{const c=cur(id);return (c&&c.outroV)||pick(id,"outro")||null},
+    // 딜러의 스킬이 파티 전원(본인 포함)에게 주는 피해 보너스 [{all, t}]
+    partyBuff:id=>pick(id,"partyBuff")||[],
     shieldUp:id=>+raw(id).shieldUp||0,
     // 파티 전체 부조화 수치 누적 효율 증가(%). 숫자 또는 0~6체인 표
     offTune(id,chain){const v=pick(id,"offTune");if(Array.isArray(v))return +v[Math.max(0,Math.min(v.length-1,Math.round(+chain||0)))]||0;return +v||0},
