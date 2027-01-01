@@ -4,11 +4,11 @@ MP.addChar({
   release:77, eid:1512, region:"mengzhou",  // 출시 순서 · encore.moe 번호(이미지) · 지역(등급 아이콘)
 
   // 에코 세팅 2개 — 게임의 공명 모드가 아니라 파티에 따라 갈아 끼우는 에코 세팅(modeKind:"echo"). 반주·메커니즘은 같다
-  // 0번(합일 파티) = 원래 저장 위치, 1번(에코 파티) = growth.alt[1]. 파티 칸에서 「자동」이면 강도가 높은 쪽을 쓴다
+  // 0번(합일 파티) = 원래 저장 위치, 1번(에코 파티) = growth.alt[1]. 파티 칸에서 「자동」이면 파티에 맞는 세팅(fit)을 쓰고, 어느 쪽도 아닌 파티면 강도가 높은 쪽을 쓴다
   modeKind:"echo",
   modes:[
-    {id:"unisonSet",name:"합일 파티",short:"합일"},
-    {id:"echoSet",name:"에코 파티",short:"에코"},
+    {id:"unisonSet",name:"합일 파티",short:"합일",fit:"unison"},
+    {id:"echoSet",name:"에코 파티",short:"에코",fit:"echo"},
   ],
 
   // 반주·메커니즘

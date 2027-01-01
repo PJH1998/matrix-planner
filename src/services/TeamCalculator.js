@@ -10,7 +10,8 @@
      기준 = 파워 서킷까지 반영한 강도 × 이번 주기 보스 효과 배율 평균. 메커니즘·조합 시너지 보너스는 빼고 비교한다
      (모니에처럼 메커니즘이 여럿인 파티원과 "다른" 메커니즘을 맞추면 보너스가 늘어 실제 버프를 잃는 모드가 뽑히는 것을 막는다).
      같으면 시너지 보너스, 그다음 게임 기본 모드 순. 결과의 modes에 고른 모드를 남긴다.
-     에코를 넣은 모드가 있는 공명자는 그 모드들 중에서만 고른다(modeCandidates). */
+     메인 딜러는 에코를 넣은 모드 중에서만 고르고(modeCandidates), 서브 · 서포터는 파티에 맞는 모드를 먼저 고른다.
+     고른 모드의 칸이 비어 있으면 다른 모드 칸에 넣은 에코를 빌려 계산한다(EchoCalculator.withBorrow, 결과의 borrowed). */
   class TeamCalculator{
     constructor({state,charMap,cycle,charDb,bossDb,echoDb,characters,echoes,condWeight,selectedBuff,damageLabels,mechanicLabels,elementLabels,anomalies}){
       this.state=state;this.charMap=charMap;this.cycle=cycle;this.db=charDb;this.bossDb=bossDb;this.echoDb=echoDb;this.characters=characters;this.echoes=echoes;
@@ -75,16 +76,33 @@
       const want=[...new Set(mains.flatMap(id=>this.tuneOf(map,id)))];if(!want.length)return true;
       return Object.keys(map).filter(id=>!mains.includes(id)).every(id=>{const own=this.tuneOf(map,id);if(!own.length||own.some(m=>want.includes(m)))return true;
         return !this.db.modes(id).some(mode=>this.tuneOf(Object.assign({},map,{[id]:mode.i}),id).some(m=>want.includes(m)))})}
-    bestModes(team){const ids=team.slots.filter(id=>id&&this.db.hasModes(id));if(!ids.length)return {};const fixed=this.fixedModes(team),allow={};ids.forEach(id=>{allow[id]=fixed[id]!=null?[fixed[id]]:this.modeCandidates(id)});
-      let combos=this.db.modeCombos(ids).filter(map=>ids.every(id=>allow[id].includes(map[id])));const aligned=combos.filter(map=>this.tuneAligned(team,map));if(aligned.length)combos=aligned;if(combos.length<2)return combos[0]||{};
-      let best=combos[0],bestValue=null;combos.forEach(map=>{const value=this.db.withModes(map,()=>this.modeValue(team));
+    // 에코 세팅 공명자(릴리)의 세팅이 파티 종류(modes[].fit)에 맞는지. 합일 파티 = 합일 공명자 2명 이상, 에코 파티 = 그 밖에 에코 딜러가 있는 파티. 둘 다 아니면 제한하지 않는다
+    partyKind(team,map){return this.db.withModes(map,()=>{const ids=team.slots.filter(Boolean),roles=this.charMap();
+      if(ids.filter(id=>this.db.has(id,["unison"])).length>=2)return "unison";
+      return ids.some(id=>roles[id]&&roles[id].role!=="support"&&(this.db.has(id,["echo"])||(this.synOf(id).w||[]).includes("echo")))?"echo":null})}
+    setFits(team,map){const ids=Object.keys(map).filter(id=>this.db.echoModes(id));if(!ids.length)return true;const kind=this.partyKind(team,map);
+      return !kind||ids.every(id=>this.db.modeFit(id,map[id])===kind||!this.db.modes(id).some(m=>this.db.modeFit(id,m.i)===kind))}
+    /* 비교할 모드 조합: 메인 딜러(역할 dps)는 에코를 넣은 모드만 → 나머지는 메인 딜러의 이탈 종류와 파티 종류에 먼저 맞추고
+       → 남은 것 중 빈 칸(다른 모드의 에코를 빌려야 하는 모드)이 가장 적은 조합(메인 딜러의 모드마다 따로 비교 — 서브의 빈 칸 때문에 메인의 모드가 바뀌지 않게). 직접 고른 모드는 그대로 둔다 */
+    bestModes(team){const ids=team.slots.filter(id=>id&&this.db.hasModes(id));if(!ids.length)return {};const fixed=this.fixedModes(team),roles=this.charMap(),filled={};
+      ids.forEach(id=>{filled[id]=this.modeCandidates(id)});
+      let combos=this.db.modeCombos(ids).filter(map=>ids.every(id=>fixed[id]!=null?map[id]===fixed[id]:!(roles[id]&&roles[id].role==="dps")||filled[id].includes(map[id])));
+      const keep=test=>{const next=combos.filter(test);if(next.length)combos=next};
+      keep(map=>this.tuneAligned(team,map));keep(map=>this.setFits(team,map));
+      const empty=map=>ids.filter(id=>!filled[id].includes(map[id])).length,least={};
+      const mainKey=map=>ids.filter(id=>roles[id]&&roles[id].role==="dps").map(id=>map[id]).join();
+      combos.forEach(map=>{const key=mainKey(map);least[key]=Math.min(least[key]==null?Infinity:least[key],empty(map))});keep(map=>empty(map)===least[mainKey(map)]);
+      if(combos.length<2)return combos[0]||{};
+      let best=combos[0],bestValue=null;combos.forEach(map=>{const value=this.db.withModes(map,()=>this.echoes.withBorrow(()=>this.modeValue(team)));
         if(!bestValue||value[0]>bestValue[0]*(1+1e-9)||(Math.abs(value[0]-bestValue[0])<=bestValue[0]*1e-9&&value[1]>bestValue[1]*(1+1e-9))){bestValue=value;best=map}});return best}
     // [시너지 보너스를 뺀 값, 넣은 값]
     modeValue(team){const result=this.teamCalcRaw(team),bosses=this.bossDb.bosses(),boss=bosses.length?bosses.reduce((sum,b)=>sum+this.bossMul(team,b),0)/bosses.length:1;
       return [result.total/(1+result.syn/100)*boss,result.total*boss]}
     // 파티 team에 고른 모드로 fn을 실행한다(화면에서 파티 카드를 그릴 때)
-    inModes(team,fn){const cached=this.cache.get(team);return this.db.withModes(cached&&cached.modes?cached.modes:this.bestModes(team),fn)}
-    teamCalc(team){const modes=this.bestModes(team);return this.db.withModes(modes,()=>Object.assign(this.teamCalcRaw(team),{modes}))}
+    inModes(team,fn){const cached=this.cache.get(team);return this.db.withModes(cached&&cached.modes?cached.modes:this.bestModes(team),()=>this.echoes.withBorrow(fn))}
+    teamCalc(team){const modes=this.bestModes(team);return this.db.withModes(modes,()=>this.echoes.withBorrow(()=>Object.assign(this.teamCalcRaw(team),{modes,borrowed:this.borrowedOf(team)})))}
+    // 다른 모드 칸의 에코를 빌려 계산한 공명자 [{id, from: 빌려 온 모드}]
+    borrowedOf(team){return team.slots.filter(Boolean).map(id=>({id,from:this.echoes.borrowedFrom(id)})).filter(x=>x.from!=null)}
     teamCalcRaw(team){const ids=team.slots.filter(Boolean),result={base:0,circuit:0,amp:0,syn:0,total:0,main:null,gain:{},links:[],weak:[],needs:[],supx:[],partyx:[],setx:[],weaponx:[],parts:[],time:0};if(!ids.length)return result;
       const main=this.mainDps(team),map=this.charMap();result.main=main;const outro=this.outroMap(ids,main);result.gain=outro.gain;result.links=outro.links;
       this.characters.supports.teamBuffs(ids,main,outro.gain,result);

@@ -7,17 +7,24 @@
   class EchoCalculator{
     constructor({state,charMap,charDb,echoDb,weapons}){
       this.state=state;this.charMap=charMap;this.db=charDb;this.echoDb=echoDb;this.weapons=weapons;
-      this.typeRef=10;this.flatAtk=350;this.flatHp=2300;
+      this.borrowing=false;this.typeRef=10;this.flatAtk=350;this.flatHp=2300;
       this.bonusKeys={el:"속성",basic:"일반 공격",heavy:"강공격",skill:"공명 스킬",lib:"공명 해방",echo:"에코 어빌리티"};
     }
     clamp(v,a,b){return Math.max(a,Math.min(b,isFinite(v)?v:a))}
     // 지금 모드(CharDB.modeOf)의 에코·세트·스탯 저장 위치
-    slot(id){const growth=this.state().growth[id]||{},mode=this.db.modeOf(id);return mode>0?(((growth.alt||{})[mode])||{}):growth}
+    // 파티 계산(withBorrow) 안에서는, 그 칸이 비어 있으면 같은 공명자의 다른 모드 칸에 넣은 에코를 빌려 쓴다
+    slot(id){const from=this.borrowedFrom(id);return this.slotAt(id,from==null?this.db.modeOf(id):from)}
+    slotAt(id,mode){const growth=this.state().growth[id]||{};return mode>0?(((growth.alt||{})[mode])||{}):growth}
+    filledAt(id,mode){const slot=this.slotAt(id,mode);return (slot.echoes||[]).some(e=>e&&e.main)||!!slot.stats}
+    // 빌려 온 모드 번호. 빌리지 않으면 null (편집 화면·스펙업에서는 항상 null — 빈 칸은 빈 칸으로 보여야 한다)
+    borrowedFrom(id){if(!this.borrowing||!this.db.hasModes(id)||(this.state().growth[id]||{}).trial)return null;const mode=this.db.modeOf(id);if(this.filledAt(id,mode))return null;
+      const other=this.db.modes(id).find(m=>m.i!==mode&&this.filledAt(id,m.i));return other?other.i:null}
+    withBorrow(fn){const prev=this.borrowing;this.borrowing=true;try{return fn()}finally{this.borrowing=prev}}
     defaultSetOf(id){const row=(this.db.sets(id)||[])[0],fallback=this.echoDb.setNames()[0];if(!row)return {mode:"5",a:fallback,b:null,c:null};
       const parts=[];for(let i=0;i<row.length;i+=2){if(typeof row[i]!=="string")break;parts.push({name:row[i].split("|")[0],count:+row[i+1]||0})}
       if(parts.length===3&&parts[0].count===1&&parts[1].count===2&&parts[2].count===2)return {mode:"122",a:parts[0].name,b:parts[1].name,c:parts[2].name};
       const a=parts[0]&&parts[0].name||fallback,b=parts[1]&&parts[1].name||null;return {mode:(parts[0]&&parts[0].count>=5||!b)?"5":"32",a,b:b||a,c:null}}
-    setOf(id){const base=this.defaultSetOf(id),saved=this.slot(id).echoSet;return saved&&saved.a?Object.assign({},base,saved):base}
+    setOf(id){const from=this.borrowedFrom(id),base=from==null?this.defaultSetOf(id):this.db.withModes({[id]:from},()=>this.defaultSetOf(id)),saved=this.slot(id).echoSet;return saved&&saved.a?Object.assign({},base,saved):base}
     modesOf(id){return this.defaultSetOf(id).mode==="122"?["5","32","122"]:["5","32"]}
     bonusKeysOf(id){const syn=this.db.syn(id);return ["el",...(syn.w||[]).filter(k=>this.bonusKeys[k])]}
     scaleOf(id){return this.db.scale(id)}

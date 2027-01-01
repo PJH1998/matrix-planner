@@ -42,6 +42,9 @@
         else if(anom.includes(key)){if(this.db.has(receiver,[key]))gain+=value*this.db.share(receiver,"other")}
         else gain+=value*this.db.typeShare(receiver,key)});
       return gain/100*this.buffChainMul(giver,ref)}
+    // 세트 파티 효과의 조건 판정. 합일은 파티에 합일 공명자가 2명 이상일 때만 일어난다(릴리 혼자면 「추억에 붉게 물든 꽃」의 합일 추가 효과가 안 켜진다)
+    partyEchoContext(giver,ids){const context=this.echoes.context(giver),unison=ids.filter(id=>this.db.has(id,["unison"])).length>=2;
+      return Object.assign({},context,{has:ms=>context.has(unison?ms:ms.filter(m=>m!=="unison"))})}
     /* 한 공명자가 파티원에게 주는 반주 외 버프 목록 [{kind: sup|party|set|weapon, to, e, …}]. ref면 기준 세팅(주력 세트, 기본 추천 무기)
        세트 파티 효과는 전부 넣는다(1.6.5): 에코를 넣었으면 그 에코의 세트, 안 넣었으면(체험 세팅·ref) 주력 세트.
        (예전에는 주력 세트 대비 차이만 넣었다. 그러면 파수인 찬란한 광휘처럼 주력 세트의 파티 버프가 어디에도 안 들어갔고,
@@ -51,7 +54,7 @@
         ids.forEach(receiver=>{if(receiver===giver||map[receiver].role==="support")return;const value=condition(receiver,ids,main,context);if(value.a>0)out.push({kind:"sup",to:receiver,e:value.a*mul,t:value.t})})}
       // 딜러의 스킬이 파티 전원(본인 포함)에게 주는 피해 보너스(공명자 파일의 partyBuff)
       this.db.partyBuff(giver).forEach(buff=>ids.forEach(receiver=>out.push({kind:"party",to:receiver,e:buff.all/100/this.config.bonusBase,t:buff.t})));
-      {const echoes=ref?[]:this.echoes.echoesOf(giver),echoContext=this.echoes.context(giver),receivers=to=>to==="party"?ids.filter(id=>id!==giver):[giver===main?ids[(ids.indexOf(giver)+1)%ids.length]:main].filter(id=>id&&id!==giver);
+      {const echoes=ref?[]:this.echoes.echoesOf(giver),echoContext=this.partyEchoContext(giver,ids),receivers=to=>to==="party"?ids.filter(id=>id!==giver):[giver===main?ids[(ids.indexOf(giver)+1)%ids.length]:main].filter(id=>id&&id!==giver);
         const list=echoes.length?this.echoDb.teamFx(echoes,echoContext):this.echoDb.refTeamFx(this.echoDb.refCounts(giver),echoContext);
         list.forEach(effect=>receivers(effect.to).forEach(receiver=>{const amount=this.setFxGain(effect,receiver);if(amount)out.push({kind:"set",to:receiver,e:amount,set:effect.set,sign:1})}))}
       // 지원 무기의 명시된 팀 버프만 반영한다(공명자 파일의 teamWeaponBuff). 장착자의 스킬로 회복해야 발동하는 교향곡은 해당 공명자 파일에만 적는다.

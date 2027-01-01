@@ -42,6 +42,8 @@
     setView(id,i){if(DB.hasModes(id)&&Number.isInteger(i)&&i>=0&&i<modeList(id).length)view[id]=i;else delete view[id]},
     // 지금 모드의 id (모드 공명자가 아니면 null)
     modeId(id){const ms=modeList(id);return ms.length?(ms[DB.modeOf(id)]||{}).id||null:null},
+    // 에코 세팅 i를 쓰는 파티 종류("unison" | "echo"), 없으면 null
+    modeFit:(id,i)=>(modeList(id)[i]||{}).fit||null,
     // 지금 모드가 필드 k를 따로 적었는지 (예: 모드별 dps)
     modeHas(id,k){const ms=modeList(id);if(!ms.length)return false;const m=ms[DB.modeOf(id)];return !!m&&m[k]!==undefined},
     // map {공명자 id: 모드 순서} 동안 fn을 실행한다. 바깥 map 위에 덮어쓰고, 끝나면 되돌린다

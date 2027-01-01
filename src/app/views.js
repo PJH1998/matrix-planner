@@ -12,7 +12,7 @@ const modeIcon=(m,cls="micon")=>m&&m.icon?`<img class="${cls}" src="${modeIconUr
 // 파티 슬롯 배지: 이 파티에서 쓰는 모드 (CharDB.withModes 안에서 부른다). 누르면 모드를 고른다 — 자동 = 파티 조합에 가장 좋은 모드
 function modeBadge(id,t,ti){if(!CharDB.hasModes(id))return "";const ms=CharDB.modes(id),m=ms[CharDB.modeOf(id)],picked=t&&t.modes&&t.modes[id]!=null?t.modes[id]:null,auto=picked==null,ek=CharDB.echoModes(id);
   const opts=`<option value=""${auto?" selected":""}>자동 (지금: ${esc(m.short)})</option>`+ms.map(x=>`<option value="${x.i}"${picked===x.i?" selected":""}>${esc(x.name)}</option>`).join("");
-  const tip=ek?`에코 세팅: ${m.name}${auto?" — 자동: 이 파티에서 강도가 높은 세팅으로 계산합니다":" — 직접 고른 세팅"}. 눌러서 세팅을 바꿀 수 있습니다`
+  const tip=ek?`에코 세팅: ${m.name}${auto?" — 자동: 이 파티에 맞는 세팅으로 계산합니다":" — 직접 고른 세팅"}. 눌러서 세팅을 바꿀 수 있습니다`
     :`${m.name}${auto?" — 자동: 이 파티 조합에 가장 좋은 모드로 계산합니다":" — 직접 고른 모드"}. 에코 세팅도 이 모드 것을 씁니다. 눌러서 모드를 바꿀 수 있습니다`;
   return `<span class="mbadge${auto?"":" fixed"}${m.icon?"":" noi"}" title="${esc(tip)}">${modeIcon(m)}<b>${auto?`<span class="auto">자동 </span>`:""}${esc(m.short)}</b><select data-mode="${esc(id)}" data-team="${ti}" aria-label="${esc((charMap[id]||{}).name||id)} ${ek?"에코 세팅":"공명 모드"}">${opts}</select></span>`}
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
@@ -57,6 +57,7 @@ function synChips(t){
   r.partyx.filter((l,i,a)=>a.findIndex(x=>x.from===l.from&&x.t===l.t)===i).forEach(l=>h+=`<span class="chip syn" title="${esc(l.t)}">${esc(nm(l.from))} 파티 버프 +${Math.round(l.e*100)}%</span>`);
   r.supx.filter(l=>l.e>=0.01).forEach(l=>h+=`<span class="chip syn" title="서포터 조건부 효과(추정): ${esc(l.t.join(", "))}">${esc(nm(l.from))} → ${esc(nm(l.to))} +${Math.round(l.e*100)}%</span>`);
   r.needs.forEach(id=>{const nd=CharDB.needs(id);h+=`<span class="chip" title="이 메커니즘을 가진 파티원이 없어 피해를 ×${nd.mul}로 계산합니다(추정)">${esc(nm(id))}: ${esc(nd.txt)}</span>`});
+  (r.borrowed||[]).forEach(b=>{const ms=CharDB.modes(b.id),from=ms[b.from],now=ms[r.modes[b.id]];h+=`<span class="chip" title="${esc(now.name)} 칸에 에코가 없어 ${esc(from.name)} 칸의 에코로 계산합니다. 설정에서 ${esc(now.short)} 칸에 에코를 넣으면 그 에코로 계산합니다">${esc(nm(b.id))}: ${esc(from.short)} 칸 에코로 계산</span>`});
   if(r.weak.length)h+=`<span class="chip" title="서포터 없는 파티에서 다른 둘에게 반주 이득을 거의 못 받는 공명자는 피해 비중을 ×${NOSYN_W}로 낮춰 계산합니다">반주 시너지 없음: ${esc(r.weak.map(nm).join(", "))}</span>`;
   // cycle power circuit ↔ party mechanics
   const buff=selBuff(t);
