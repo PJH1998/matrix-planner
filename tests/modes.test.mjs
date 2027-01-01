@@ -114,7 +114,7 @@ test("파티 전체 반주 중 본인 제외(noSelf)와 모드별 추천 조합"
 });
 
 // 릴리: 게임 공명 모드는 아니지만 합일 파티 / 에코 파티에 쓰는 에코가 달라 에코 세팅을 2개 둔다(modeKind "echo")
-test("릴리는 에코 세팅 2개를 따로 저장하고, 파티마다 강도가 높은 세팅을 쓴다", () => {
+test("릴리는 에코 세팅 2개를 따로 저장하고, 파티에 맞는 세팅을 쓴다", () => {
   const app = loadCurrentApp();
   assert.deepEqual(app.modes("lily").map(m => [m.name, m.short, m.icon]), [["합일 파티", "합일", null], ["에코 파티", "에코", null]]);
   // 반주·메커니즘은 세팅과 상관없이 같다
@@ -128,16 +128,19 @@ test("릴리는 에코 세팅 2개를 따로 저장하고, 파티마다 강도�
   // 넣은 세팅이 없으면 첫 세팅(합일 파티)
   app.reset({});
   assert.equal(modes(team).lily, 0);
-  // 두 번째 세팅에만 에코 → 그 세팅
+  // 에코 파티 세팅에만 에코 → 합일 파티에서는 합일 세팅으로 두고 에코를 빌린다 (1.6.13)
   app.reset({ growth: { lily: { alt: { 1: { echoes: high } } } } });
   assert.equal(app.inModes({ lily: 0 }, "echoes", "lily").length, 0);
   assert.equal(app.inModes({ lily: 1 }, "echoes", "lily").length, 5);
-  assert.equal(modes(team).lily, 1);
-  // 둘 다 넣으면 강도가 높은 세팅 (공명 효율이 높으면 꿈내음이 커진다)
-  app.reset({ growth: { lily: { echoes: low, alt: { 1: { echoes: high } } } } });
-  assert.equal(modes(team).lily, 1);
-  app.reset({ growth: { lily: { echoes: high, alt: { 1: { echoes: low } } } } });
   assert.equal(modes(team).lily, 0);
+  assert.deepEqual(app.teamCalc({ slots: team, buff: null }).borrowed, [{ id: "lily", from: 1 }]);
+  // 둘 다 넣으면 강도와 상관없이 파티에 맞는 세팅. 합일도 에코도 아닌 파티면 강도가 높은 세팅
+  app.reset({ growth: { lily: { echoes: low, alt: { 1: { echoes: high } } } } });
+  assert.equal(modes(team).lily, 0);
+  assert.equal(modes(["camellya", "sanhua", "lily"]).lily, 1);
+  app.reset({ growth: { lily: { echoes: high, alt: { 1: { echoes: low } } } } });
+  assert.equal(modes(["sigrika", "qiuyuan", "lily"]).lily, 1);
+  assert.equal(modes(["camellya", "sanhua", "lily"]).lily, 0);
   // 파티 칸에서 직접 고른 세팅은 그대로 쓴다
   assert.equal(app.teamCalc({ slots: team, buff: null, modes: { lily: 1 } }).modes.lily, 1);
 });
@@ -178,4 +181,40 @@ test("반주 체인 버프는 그 체인부터, 모드에 맞게 더한다", () 
   // Prydwen 측정 파티의 버프는 0체인 기준이라 파티원 체인을 올려도 바뀌지 않는다
   app.reset(); const base = app.refBuff("aemeath");
   app.reset({ growth: { lynae: { chain: 6 } } }); near(app.refBuff("aemeath"), base);
+});
+
+// 1.6.13: 에코를 한 모드 칸에만 넣으면 그 모드가 뽑혀, 메인 딜러의 이탈 종류와 어긋나던 문제 (루크 + 린네가 조화 파동)
+const SUB = [{ k: "cr", v: 8.1 }, { k: "cd", v: 16.2 }];
+const BUILD = [[4, { k: "cr", v: 22 }], [3, { k: "atk%", v: 30 }], [3, { k: "atk%", v: 30 }], [1, { k: "atk%", v: 18 }], [1, { k: "atk%", v: 18 }]].map(([cost, main]) => ({ cost, lv: 25, main, subs: SUB }));
+test("서브는 이탈 종류를 먼저 맞추고, 빈 칸이면 다른 모드 칸의 에코를 빌린다", () => {
+  const app = loadCurrentApp(), slots = ["luuk", "lynae", "mornye"], calc = modes => app.teamCalc({ slots, buff: "tune", modes });
+  app.reset({ growth: { lynae: { echoes: BUILD, alt: { 1: { echoes: BUILD } } } } });
+  const both = calc();
+  assert.deepEqual([both.modes, both.borrowed], [{ lynae: 1 }, []]);
+  app.reset({ growth: { lynae: { echoes: BUILD } } });
+  const borrowed = calc();
+  assert.deepEqual([borrowed.modes, borrowed.borrowed], [{ lynae: 1 }, [{ id: "lynae", from: 0 }]]);
+  assert.ok(Math.abs(borrowed.total - both.total) < 1e-9); // 같은 에코를 두 칸에 넣은 것과 같다
+  assert.equal(calc({ lynae: 1 }).total, borrowed.total);  // 빈 칸의 모드를 직접 골라도 에코를 빌린다
+  assert.deepEqual(calc({ lynae: 0 }).modes, { lynae: 0 });
+  // 빌리기는 파티 계산에서만: 편집 화면의 빈 칸은 비어 있다
+  assert.equal(app.inModes({ lynae: 1 }, "echoes", "lynae").length, 0);
+  // 메인 딜러는 지금처럼 에코를 넣은 모드를 지킨다
+  app.reset({ growth: { aemeath: { echoes: BUILD }, denia: { echoes: BUILD } } });
+  assert.equal(app.teamCalc({ slots: ["aemeath", "denia", "chisa"], buff: "tune" }).modes.aemeath, 0);
+});
+
+test("빌린 에코의 기본 세트는 원래 칸의 모드 것을 쓴다", () => {
+  const app = loadCurrentApp();
+  app.reset({ growth: { anna: { echoes: BUILD } } }); // 조화 유지 칸(핏빛 가시관)
+  const r = app.teamCalc({ slots: ["aemeath", "anna", "mornye"], buff: "tune" });
+  assert.deepEqual([r.modes.anna, r.borrowed], [1, [{ id: "anna", from: 0 }]]);
+  assert.ok(!r.setx.some(x => x.from === "anna")); // 핏빛 가시관은 조화 유지 · 이탈이 있어야 켜진다
+});
+
+test("「추억에 붉게 물든 꽃」의 합일 추가 공격력은 합일 공명자가 2명 이상일 때만 켜진다", () => {
+  const app = loadCurrentApp();
+  const gain = slots => app.teamCalc({ slots, buff: null }).setx.find(x => x.from === "lily" && x.to === slots[0]).e;
+  assert.ok(Math.abs(gain(["sigrika", "qiuyuan", "lily"]) - 0.1 * 0.95 / 2) < 1e-9);
+  assert.ok(Math.abs(gain(["hsin", "suoming", "lily"]) - (0.1 * 0.95 + 0.15 * 0.9) / 2) < 1e-9);
 });
