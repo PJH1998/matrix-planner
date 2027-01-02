@@ -167,7 +167,7 @@ $("#btnClear").addEventListener("click",e=>{
    2) 정석 메인+서브 짝(공명자 파일 pairs 궁합 1)을 예상 점수보다 먼저 묶는다.
    3) 남은 메인 딜러는 궁합 또는 반주 이득이 있는 파트너가 있을 때만 짝을 짓는다. 메인 딜러를 모두 쓰려고 하지 않는다.
    4) 센 짝부터 서포터를 넣는다: 궁합 표의 서포터 → 5성 → 4성. 서포터가 남으면 안 쓴 메인 딜러로 파티를 더 만든다.
-   5) 3명을 못 채운 파티는 빼고, 파티끼리 서포터를 맞바꿔 전체(강화 효과 포함)가 세지면 바꾼 뒤, 강화 효과·순서를 정한 뒤 예상 점수가 MIN_POINTS(1000점) 미만인 파티는 뺀다. 방랑자는 속성과 관계없이 1명. */
+   5) 3명을 못 채운 파티는 빼고, 파티끼리 서포터를 맞바꿔 전체(강화 효과 포함)가 세지면 바꾼 뒤, 정석 서브가 겹치는 두 파티는 피해가 더 많이 오르는 메인 딜러에게 그 서브를 넘긴다. 강화 효과·순서를 정한 뒤 예상 점수가 MIN_POINTS(1000점) 미만인 파티는 뺀다. 방랑자는 속성과 관계없이 1명. */
 const recommendationService=new window.MP.RecommendationService({state:calculationContext.state,chars:calculationContext.chars,
   charMap:calculationContext.charMap,cycle:calculationContext.cycle,charDb:CharDB,characters:characterCalculator,teams:teamCalculator,vigorOf,bestBuffs});
 const TEAM_PRESETS=recommendationService.presets,MIN_POINTS=recommendationService.minPoints;
