@@ -14,7 +14,7 @@ MP.TEAM_PRESETS=[
  ["hiyuki","lucilla","suisui"],
  ["hsin","suoming","lily"],        // 릴리 합일 버프
  ["qingxiao","denia","mornye"],
- ["aemeath","anna","mornye"],     // 4.0: 안나가 린네보다 세다 (공식 공략 · Prydwen 최고 조합)
+ ["aemeath","lynae","mornye"],    // 1.6.14: 안나는 조화 유지로 루시엘과 쓰는 쪽이 전체로 더 세다 (린네 파티 버프 반영 후 에이메스도 린네가 높다)
  ["augusta","iuno","shorekeeper"],
  ["phrolova","cantarella","roccia"],
  ["cartethyia","ciaccona","rover_a"],

@@ -117,7 +117,7 @@ function teamWarnings(t){
   if(ids.length)(cycle.bosses||[]).forEach(b=>{
     const tags=(b.effects||[]).flatMap(f=>f.tags||[]).filter(x=>COND[x]);
     const good=tags.filter(x=>meetsT(x));
-    const bad=b.res&&b.res===mel;
+    const bad=md&&teamCalculator.resistance(t,b).resisted; // 합일 파티의 천연처럼 저항을 없애는 파티는 불리로 보지 않는다
     if(bad)out.push(`<span class="chip bad" title="메인 딜러(${esc(charMap[md].name)}) 속성 ${EL[mel]}을 이 보스가 저항합니다">${esc(b.name)} 불리</span>`);
     else if(good.length)out.push(`<span class="chip g" title="보스 특성과 맞는 요소: ${esc([...new Set(good)].map(x=>COND[x].label).join(", "))}">${esc(b.name)} 유리</span>`);
   });
