@@ -54,6 +54,9 @@ export function loadCurrentApp() {
     {const compute=specUp.computeChar.bind(specUp);specUp.computes=0;specUp.computeChar=(...a)=>{specUp.computes++;return compute(...a)}}
     window.__calcTest={
       bossMul:(t,boss)=>teamCalculator.inModes(clone(t),()=>teamCalculator.bossMul(clone(t),clone(boss))),
+      resistance:(t,boss)=>teamCalculator.inModes(clone(t),()=>teamCalculator.resistance(clone(t),clone(boss))),
+      // 파티 보너스(cycle.partyBonus)를 시험 값으로 바꿔 서킷 배율을 잰다
+      circuitWith:(t,id,partyBonus)=>{const own=BossDB.partyBonus;BossDB.partyBonus=()=>partyBonus;try{return teamCalculator.circuitMul(clone(t),id).mul}finally{BossDB.partyBonus=own}},
       reset(patch){state=appMediator.replace(Object.assign(appStore.fresh(),clone(patch||{})));derive();_tc.clear();return clone(state)},
       state:()=>clone(state),
       defaults:()=>clone(DEFAULT_CHARS),

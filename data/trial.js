@@ -14,6 +14,7 @@ MP.TRIAL={
   weapon:"default",
   chain:0,
   stats:{
+    lucielle:{er:260},  // 공식 가이드가 아직 없어 지원 기준(supportTargets)과 같은 값
     // 예: hiyuki:{cr:70, cd:250, er:120, atk:2200},
   }
 };

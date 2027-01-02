@@ -55,3 +55,41 @@ test("항로 이탈 중첩은 이름이 다른 에코 어빌리티 수를 센다
   near(mul(["phrolova", "cantarella", "roccia"]), 1.8);        // 최대 5중첩
   near(mul(["lucilla", "sanhua", "verina"], { lucilla: 1 }), 1.8); // 루실라 에코 모드: 망각마다 다른 에코로 간주
 });
+
+// 천연 「역설」: 합일 파티는 2중첩이면 모든 속성 저항 0 (1.6.14)
+test("합일 파티는 천연의 전도 저항을 불리로 보지 않는다", () => {
+  const app = loadCurrentApp();
+  app.reset({});
+  const boss = { name: "천연", res: "electro", effects: [{ dmg: 30, cond: "unison", up: 0.8, noRes: 1 }] };
+  const res = (slots, modes, b = boss) => app.resistance({ slots, buff: null, modes }, b);
+  const unison = res(["hsin", "suoming", "lily"], { hsin: 0 });
+  near(unison.mul, 0.92); // 0.8은 저항 없음, 0.2는 × 0.6
+  assert.equal(unison.resisted, false);
+  // 합일 공명자가 1명뿐이거나 합일이 없는 전도 파티는 그대로 불리
+  for (const slots of [["hsin", "sanhua", "verina"], ["xiangliyao", "yinlin", "shorekeeper"]]) {
+    const r = res(slots, { hsin: 0 });
+    near(r.mul, 0.6);
+    assert.equal(r.resisted, true);
+  }
+  // noRes가 없는 보스는 합일 파티도 저항을 받는다
+  assert.equal(res(["hsin", "suoming", "lily"], { hsin: 0 }, { ...boss, effects: [] }).resisted, true);
+  // 저항 속성이 다르면 영향 없음
+  near(res(["camellya", "sanhua", "verina"]).mul, 1);
+});
+
+// 공명 해방 뒤 파티 버프(절지 · 음림 · 로코코 · 페비)는 게임 문구가 「피해 보너스」라 다른 피해 보너스처럼 1.9로 나눈다 (1.6.14)
+test("파티 보너스는 최종 피해가 아니라 피해 보너스로 계산한다", () => {
+  const app = loadCurrentApp();
+  app.reset({});
+  const party = { zhezhi: { dmg: 30, text: "테스트" } };
+  near(app.circuitWith({ slots: ["jinhsi", "zhezhi", "shorekeeper"], buff: null }, "jinhsi", party), 1 + 0.3 / 1.9);
+  near(app.circuitWith({ slots: ["jinhsi", "yuanwu", "shorekeeper"], buff: null }, "jinhsi", party), 1);
+});
+
+// 공식 가이드가 없는 루시엘도 다른 서포터처럼 지원 기준 공명 효율로 계산한다 (1.6.14)
+test("에코를 넣지 않은 루시엘의 공명 효율은 지원 기준과 같다", () => {
+  const app = loadCurrentApp();
+  app.reset({});
+  near(app.finalStats("lucielle").er, app.supportTargets("lucielle").er);
+  near(app.charScore("lucielle"), 100);
+});

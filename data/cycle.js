@@ -13,6 +13,7 @@
                      tags: 상성 판정용 조건 키(선택, 아래 cond와 같은 키), text: 설명
                      dmg, cond, up: (선택) 보스 진행 계산용. up = 유지율(0~1, 시간제한 효과가 켜져 있는 비율, 없으면 1). 받는 피해 %(감소는 음수, 중첩 효과는 최대 중첩 기준)와 적용 조건 키(없으면 모든 파티)
                      upBy:"offTune"  up × (1 + 파티 부조화 수치 누적 효율 증가 합 / 100), 최대 1 (공명자 파일 offTune)
+                     noRes:1  cond를 채운 파티에는 이 효과가 켜져 있는 동안(up) 보스 속성 저항(res)을 없앤다. 「불리」 표시도 하지 않는다
                      stack:{per,max,full}  dmg 대신 — 이름이 다른 에코 어빌리티 수만큼 중첩(공명자 1명당 1 + echoExtra), 중첩당 per%, max중첩이면 full% 추가
    buffs[]           파워 서킷(강화 효과)
      id              아무 문자열 (examples와 사용자 편성이 이 값으로 선택)
@@ -46,7 +47,7 @@ window.MATRIX_CYCLE={
     {kind:"benefit",tags:["tuneBreak"],dmg:50,up:0.5,upBy:"offTune",text:"조화도 파괴를 당하면 받는 피해 12.5% 증가 (전투 끝까지, 최대 4중첩)"},
     {kind:"threat",dmg:-20,text:"받는 피해 20% 감소"}]},
   {name:"태초의 여우의 별자리 · 천연",res:"electro",note:"전도 메인 딜러는 피하는 편이 좋습니다. 다만 합일 파티는 「역설」 2중첩이면 모든 속성 저항이 0이 됩니다.",effects:[
-    {kind:"benefit",tags:["unison"],dmg:30,cond:"unison",up:0.8,text:"합일 대응 시 「역설」 1중첩(최대 2): 받는 피해 최종 15%씩 증가, 2중첩이면 모든 속성 저항 0"}]},
+    {kind:"benefit",tags:["unison"],dmg:30,cond:"unison",up:0.8,noRes:1,text:"합일 대응 시 「역설」 1중첩(최대 2): 받는 피해 최종 15%씩 증가, 2중첩이면 모든 속성 저항 0"}]},
   {name:"매트릭스 미믹",res:null,hpMul:1.1,scoreMul:1.1,killBonus:1000,note:"특이점 확장 전용. 모든 속성 저항이 같습니다.",effects:[
     {kind:"benefit",tags:["any"],text:"준 피해가 1.1배 점수로 계산, 처치 시 1,000점 (S3 한정)"},
     {kind:"benefit",text:"보스를 처치하면 15초간 파티 전체 피해·경직 무효 (모든 보스 공통)"}]}
@@ -61,15 +62,15 @@ window.MATRIX_CYCLE={
  emergency:{id:"rebecca",extraVigor:1,note:"이번 페이즈 한정 배치 횟수 +1"},
  dmgBonus:{roccia:20,brant:25,cantarella:25,camellya:25,phoebe:20,carlotta:25,zhezhi:20,yinlin:20,jinhsi:25,changli:25,jiyan:25,xiangliyao:25},
  partyBonus:{
-  zhezhi:{dmg:30,cond:"skill",text:"절지 공명 해방 후 파티 공명 스킬 피해 +30% (30초)"},
-  yinlin:{dmg:30,cond:"lib",text:"음림 공명 해방 후 파티 공명 해방 피해 +30% (30초)"},
-  roccia:{dmg:20,cond:"havoc",text:"로코코 공명 해방 후 파티 인멸 피해 +20% (30초)"},
-  phoebe:{dmg:20,cond:"spectro",text:"페비 공명 해방 후 파티 회절 피해 +20% (30초)"}
+  zhezhi:{dmg:30,cond:"skill",text:"절지 공명 해방 후 파티 공명 스킬 피해 보너스 +30% (30초)"},
+  yinlin:{dmg:30,cond:"lib",text:"음림 공명 해방 후 파티 공명 해방 피해 보너스 +30% (30초)"},
+  roccia:{dmg:20,cond:"havoc",text:"로코코 공명 해방 후 파티 인멸 피해 보너스 +20% (30초)"},
+  phoebe:{dmg:20,cond:"spectro",text:"페비 공명 해방 후 파티 회절 피해 보너스 +20% (30초)"}
  },
  source:"게임 내 정보 · encore.moe (2026년 12월 27일 기준)",
  examples:[
   {slots:["suoming","anna","mornye"],buff:"tune"},
-  {slots:["aemeath","anna","mornye"],buff:"tune"},
+  {slots:["aemeath","lynae","mornye"],buff:"tune"},
   {slots:["hsin","suoming","lily"],buff:"basic"},
   {slots:["camellya","sanhua","verina"],buff:"general"}
  ]

@@ -7,7 +7,7 @@
      보스 피해는 상위권 실측 회귀식 (강도 / 37.8)^1.07을 사용하며 숙련도와 속성 저항을 별도로 반영한다.
      공명 모드: 파티 칸의 모드 배지에서 사용자가 고른 모드(team.modes)는 그대로 쓴다. 고르지 않은(자동) 공명자만
      모드 조합(최대 2×2×2)을 모두 계산해 가장 좋은 조합을 쓴다(bestModes).
-     기준 = 파워 서킷까지 반영한 강도 × 이번 주기 보스 효과 배율 평균. 메커니즘·조합 시너지 보너스는 빼고 비교한다
+     기준 = 파워 서킷까지 반영한 강도 × 이번 주기 보스 효과·속성 저항 배율 평균. 메커니즘·조합 시너지 보너스는 빼고 비교한다
      (모니에처럼 메커니즘이 여럿인 파티원과 "다른" 메커니즘을 맞추면 보너스가 늘어 실제 버프를 잃는 모드가 뽑히는 것을 막는다).
      같으면 시너지 보너스, 그다음 게임 기본 모드 순. 결과의 modes에 고른 모드를 남긴다.
      메인 딜러는 에코를 넣은 모드 중에서만 고르고(modeCandidates), 서브 · 서포터는 파티에 맞는 모드를 먼저 고른다.
@@ -32,6 +32,7 @@
           if(this.synOf(giver).p)ids.forEach(receiver=>add(receiver,1));else if(order.length>1)add(order[(order.indexOf(giver)+1)%order.length],0)});return {gain,from,links,val:value}};
       const a=run(ids),b=ids.length>2?run([ids[0],ids[2],ids[1]]):a;return a.val>=b.val?a:b}
     // 파워 서킷 + 파티 보너스(공명 해방 후 파티 버프, cycle.partyBonus — 그 공명자가 파티에 있을 때)
+    // 파워 서킷은 「최종 피해」라 그대로 곱하고, 파티 보너스는 「피해 보너스」라 다른 피해 보너스처럼 bonusBase(1.9)로 나눈다(1.6.14)
     // 효과 유지율: 실드 조건 효과는 파티 실드 공명자의 shieldUp 중 최댓값(없으면 effect.up), 그 밖엔 effect.up(없으면 1)
     // upBy:"offTune" 효과(조화도 파괴 중첩 등)는 유지율 × (1 + 파티 부조화 수치 누적 효율 증가 합 / 100), 최대 1
     upOf(effect,team){const base=effect.up==null?1:+effect.up;
@@ -39,8 +40,8 @@
       if(effect.cond!=="shield")return base;
       const best=Math.max(0,...team.slots.filter(Boolean).map(id=>this.db.shieldUp?this.db.shieldUp(id):0));return best>0?best:base}
     circuitMul(team,id){const buff=this.selectedBuff(team),party=this.bossDb.partyBonus?this.bossDb.partyBonus():{};
-      const effects=[...((buff&&buff.effects)||[]),...team.slots.filter(x=>x&&party[x]).map(x=>party[x])];if(!effects.length)return {mul:1,hits:[]};let add=0;const hits=[];
-      effects.forEach(effect=>{const value=+effect.dmg||0,up=this.upOf(effect,team),weight=value?this.condWeight(effect.cond,team,id)*up:0;if(weight>0){add+=value*weight;hits.push(effect.text+(weight<1?` (${Math.round(weight*100)}% 적용)`:""))}});return {mul:1+add/100,hits}}
+      const effects=[...((buff&&buff.effects)||[]),...team.slots.filter(x=>x&&party[x]).map(x=>party[x])];if(!effects.length)return {mul:1,hits:[]};let add=0,bonus=0;const own=new Set(Object.values(party)),hits=[];
+      effects.forEach(effect=>{const value=+effect.dmg||0,up=this.upOf(effect,team),weight=value?this.condWeight(effect.cond,team,id)*up:0;if(weight>0){if(own.has(effect))bonus+=value*weight;else add+=value*weight;hits.push(effect.text+(weight<1?` (${Math.round(weight*100)}% 적용)`:""))}});return {mul:(1+add/100)*(1+bonus/100/this.characters.bonusBase),hits}}
     setFxGain(effect,id){return this.characters.supports.setFxGain(effect,id)}
     // 메인 = 파티 딜러 중 개인 피해가 가장 큰 공명자 (딜러가 없으면 첫 공명자)
     mainDps(team){const ids=team.slots.filter(Boolean);if(!ids.length)return null;const map=this.charMap(),dealers=ids.filter(id=>map[id]&&map[id].role!=="support");
@@ -96,7 +97,7 @@
       let best=combos[0],bestValue=null;combos.forEach(map=>{const value=this.db.withModes(map,()=>this.echoes.withBorrow(()=>this.modeValue(team)));
         if(!bestValue||value[0]>bestValue[0]*(1+1e-9)||(Math.abs(value[0]-bestValue[0])<=bestValue[0]*1e-9&&value[1]>bestValue[1]*(1+1e-9))){bestValue=value;best=map}});return best}
     // [시너지 보너스를 뺀 값, 넣은 값]
-    modeValue(team){const result=this.teamCalcRaw(team),bosses=this.bossDb.bosses(),boss=bosses.length?bosses.reduce((sum,b)=>sum+this.bossMul(team,b),0)/bosses.length:1;
+    modeValue(team){const result=this.teamCalcRaw(team),bosses=this.bossDb.bosses(),boss=bosses.length?bosses.reduce((sum,b)=>sum+this.resistance(team,b).mul*this.bossMul(team,b),0)/bosses.length:1;
       return [result.total/(1+result.syn/100)*boss,result.total*boss]}
     // 파티 team에 고른 모드로 fn을 실행한다(화면에서 파티 카드를 그릴 때)
     inModes(team,fn){const cached=this.cache.get(team);return this.db.withModes(cached&&cached.modes?cached.modes:this.bestModes(team),()=>this.echoes.withBorrow(fn))}
@@ -131,11 +132,16 @@
     // 보스 효과(cycle.bosses[].effects[].dmg/cond) 배율: 효과마다 (1 + dmg × 파티 딜러 피해 중 조건 비중), 효과끼리는 곱한다 (최종 피해 배율)
     bossMul(team,boss){const map=this.charMap(),dealers=team.slots.filter(id=>id&&map[id]&&map[id].role!=="support"),dmg=dealers.map(id=>this.characters.damage(id)),sum=dmg.reduce((a,b)=>a+b,0);
       return (boss.effects||[]).reduce((mul,effect)=>{const value=this.effectDmg(effect,team)*this.upOf(effect,team);if(!value)return mul;const weight=!effect.cond?1:sum>0?dealers.reduce((a,id,i)=>a+dmg[i]*this.condWeight(effect.cond,team,id),0)/sum:0;return mul*(1+value*weight/100)},1)}
+    /* 보스 속성 저항 배율. 보스 효과에 noRes가 있고(천연 「역설」 2중첩: 모든 속성 저항 0) 파티가 그 조건을 채우면 저항을 받지 않는 것으로 본다.
+       켜져 있는 시간(up)만큼만 저항을 없애고, 나머지 시간은 저항을 받는다. resisted = 화면 표시·정렬에서 불리로 볼지 */
+    resBroken(team,boss){return (boss.effects||[]).filter(effect=>effect.noRes&&team.slots.some(id=>id&&this.condWeight(effect.cond,team,id)>0)).reduce((max,effect)=>Math.max(max,this.upOf(effect,team)),0)}
+    resistance(team,boss){const main=this.mainDps(team),base=this.bossDb.resMul(boss,main&&this.charMap()[main].el);if(base>=1)return {mul:1,resisted:false};
+      const up=this.resBroken(team,boss);return {mul:1-(1-base)*(1-up),resisted:!(up>0)}}
     simulate(teams){const bosses=this.bossDb.bosses(),live=teams.filter(team=>team.slots.some(Boolean)),res=teams.map(()=>({hits:[]}));if(!bosses.length||!live.length)return {progress:0,res,bad:0};
       const bossHp=this.bossDb.hp;let bossIndex=0,round=1,hp=bossHp(bosses[0],1),progress=0,bad=0;
-      teams.forEach((team,teamIndex)=>{if(!team.slots.some(Boolean))return;this.inModes(team,()=>{const main=this.mainDps(team),element=main&&this.charMap()[main].el;let damage=this.partyDamage(this.teamScore(team),team);
-        while(damage>1e-9&&round<=this.maxRounds){const boss=bosses[bossIndex],resistance=this.bossDb.resMul(boss,element),eff=resistance*this.bossMul(team,boss);if(!res[teamIndex].hits.length&&resistance<1)bad++;
-          const maxHp=bossHp(boss,round),hit={name:boss.name,round,resisted:resistance<1,from:hp/maxHp*100,left:0,pts:0};res[teamIndex].hits.push(hit);const points=dealt=>this.bossDb.points(dealt,boss,round);
+      teams.forEach((team,teamIndex)=>{if(!team.slots.some(Boolean))return;this.inModes(team,()=>{let damage=this.partyDamage(this.teamScore(team),team);
+        while(damage>1e-9&&round<=this.maxRounds){const boss=bosses[bossIndex],{mul:resistance,resisted}=this.resistance(team,boss),eff=resistance*this.bossMul(team,boss);if(!res[teamIndex].hits.length&&resisted)bad++;
+          const maxHp=bossHp(boss,round),hit={name:boss.name,round,resisted,from:hp/maxHp*100,left:0,pts:0};res[teamIndex].hits.push(hit);const points=dealt=>this.bossDb.points(dealt,boss,round);
           if(damage*eff>=hp){damage-=hp/eff;progress+=hp/maxHp;hit.pts=points(hp)+this.bossDb.killBonus(boss);bossIndex++;if(bossIndex>=bosses.length){bossIndex=0;round++}hp=bossHp(bosses[bossIndex],round)}
           else{hp-=damage*eff;progress+=damage*eff/maxHp;hit.pts=points(damage*eff);hit.left=hp/maxHp*100;damage=0}}})});
       res.forEach(result=>result.pts=result.hits.reduce((sum,hit)=>sum+hit.pts,0));return {progress,res,bad,total:res.reduce((sum,result)=>sum+result.pts,0)}}

@@ -115,11 +115,12 @@ test("기본 보유 캐릭터의 자동 추천 결과를 고정한다", () => {
   // 1.6.6: 기준 속성 피해에 최고 무기 상시 효과를 넣어 마지막 두 파티(카를로타 · 기염) 순서가 바뀜
   // 1.6.9: 안나 · 루시엘 추가(파티 19개). 에이메스 고정 조합 · 정석 서브가 린네 → 안나, 린네는 경연 · 루시엘과 갈브레나에게 간다
   // 1.6.12: 린네 파티 버프 반영 — 린네가 든 두 파티가 올라가 순서와 남는 서포터(벨리나 · 설지 · 감심) 배정이 바뀜
+  // 1.6.14: 에이메스 고정 조합이 안나 → 린네, 안나는 경연 · 루시엘에게
   assert.deepEqual(teams.map(team => `${team.slots.join("/")}:${team.buff}`), [
     "hiyuki/lucilla/suisui:negative", "hsin/suoming/lily:basic", "qingxiao/denia/mornye:tune",
-    "aemeath/anna/mornye:tune", "augusta/iuno/shorekeeper:general", "phrolova/cantarella/roccia:general",
-    "cartethyia/ciaccona/rover_a:general", "changli/brant/lupa:general", "xuanling/chisa/suisui:negative",
-    "jingran/lynae/lucielle:tune", "sigrika/qiuyuan/lily:basic", "jinhsi/yuanwu/shorekeeper:general",
+    "aemeath/lynae/mornye:tune", "augusta/iuno/shorekeeper:general", "phrolova/cantarella/roccia:general",
+    "cartethyia/ciaccona/rover_a:general", "changli/brant/lupa:general", "jingran/anna/lucielle:tune",
+    "xuanling/chisa/suisui:negative", "sigrika/qiuyuan/lily:basic", "jinhsi/yuanwu/shorekeeper:general",
     "lucy/rebecca/verina:tune", "galbrena/lynae/verina:tune", "zani/phoebe/baizhi:negative",
     "xiangliyao/yinlin/buling:negative", "camellya/sanhua/jianxin:general", "jiyan/mortefi/baizhi:general",
     "carlotta/zhezhi/buling:negative",
