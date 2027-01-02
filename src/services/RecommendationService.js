@@ -7,21 +7,27 @@
        바꾸는 자리만 보는 이유: 파티 전체 궁합을 곱하면 궁합 좋은 파티가 비교에서 과하게 무거워져 상관없는 서포터까지 옮겨 간다.
        빼앗음 = 다른 파티의 메인 딜러에게 궁합 1인데, 그 파티에는 그 공명자가 없다(배치 횟수가 남아 양쪽에 다 있으면 감점 없음).
        예전에는 교환 단계가 궁합을 보지 않아 정석 파트너(양양·현령 → 치사)가 강도만 조금 높은 다른 서브로 바뀌었다.
+     겹치는 정석 서브(1.6.15): 마지막으로, 두 메인 딜러의 정석 서브가 같으면(카를로타 · 금희 → 절지) 그 서브로 피해가 더 많이 오르는(boost) 쪽에 넘긴다.
+       강도로만 비교하면 본인 피해가 큰 쪽이 늘 가져가서 체감과 어긋났다. 총점이 조금 내려가도 넘긴다(사용자 결정). 그 두 파티 밖은 바꾸지 않는다.
      사용감(ease): 메인이 아닌 딜러가 게임 태그 「빠른 협주」(quick)가 아니면 × easeMul. 강도·점수에는 넣지 않고 추천에만 쓴다. */
   class RecommendationService{
     constructor({state,chars,charMap,cycle,charDb,characters,teams,vigorOf,bestBuffs}){
       this.state=state;this.chars=chars;this.charMap=charMap;this.cycle=cycle;this.db=charDb;this.characters=characters;this.teams=teams;this.vigorOf=vigorOf;this.bestBuffs=bestBuffs;
-      this.presets=charDb.presets();this.minPoints=charDb.minPoints();this.easeMul=.9;
+      this.presets=charDb.presets();this.minPoints=charDb.minPoints();this.easeMul=.9;this.boosts={};
     }
     // 사용감: 메인이 아닌 딜러 중 「빠른 협주」가 아닌 공명자마다 × easeMul (오래 필드에 있어야 하는 서브는 교대가 번거롭다)
     ease(ids){const map=this.charMap(),main=this.teams.mainDps({slots:ids.slice()});
       return ids.filter(id=>id&&id!==main&&map[id]&&map[id].role!=="support"&&!(this.db.quick&&this.db.quick(id))).reduce(v=>v*this.easeMul,1)}
+    // 서브 id가 들어오면 메인 딜러가 주는 피해가 얼마나 오르는지 (0.5 = +50%). 추천 한 번 동안만 저장해 둔다
+    boost(main,id){const key=main+"|"+id;if(this.boosts[key]!=null)return this.boosts[key];
+      const buffed=ids=>{const result=this.teams.teamCalc({slots:[ids[0],ids[1]||null,null],buff:null}),amp=ids.filter(x=>x!==main).reduce((sum,x)=>sum+this.characters.amp(x),0);return (1+(result.gain[main]||0))*(1+amp/100)};
+      return this.boosts[key]=buffed([main,id])/buffed([main])-1}
     affinity(main,ids){return ids.filter(id=>id!==main).reduce((sum,id)=>sum+(this.db.pairW(main,id)||this.db.pairW(id,main)*.5),0)}
     // 추천용 궁합 배율 — 파티 ids의 slot번 자리 공명자 기준. others = 같이 추천되는 다른 파티들(ids 제외)
     pairMul(ids,slot,others){const main=this.teams.mainDps({slots:ids.slice()}),id=ids[slot];if(!main||!id||id===main)return 1;
       const steal=!(this.db.pairW(main,id)>=1)&&others.some(team=>{const other=this.teams.mainDps({slots:team.slice()});return other&&other!==main&&this.db.pairW(other,id)>=1&&!team.includes(id)});
       return (1+.4*this.affinity(main,[id]))*(steal?.6:1)}
-    recommend(){const state=this.state(),chars=this.chars(),map=this.charMap(),own=chars.filter(c=>state.owned[c.id]).map(c=>c.id),key=id=>id.startsWith("rover_")?"rover":id,left={};
+    recommend(){this.boosts={};const state=this.state(),chars=this.chars(),map=this.charMap(),own=chars.filter(c=>state.owned[c.id]).map(c=>c.id),key=id=>id.startsWith("rover_")?"rover":id,left={};
       own.forEach(id=>{const k=key(id);left[k]=k==="rover"?1:Math.max(left[k]||0,this.vigorOf(id))});
       const can=id=>left[key(id)]>0,use=id=>{left[key(id)]--},okIds=ids=>new Set(ids.map(key)).size===ids.length,val=ids=>this.teams.teamCalc({slots:ids.slice(),buff:null}).base;
       const role=id=>map[id].role,isSupport=id=>role(id)==="support",pairWeight=(a,b)=>this.db.pairW(a,b)||this.db.pairW(b,a)||0,done=[],cores=[];
@@ -70,6 +76,20 @@
           const current=all[i],si=subOf(current);if(si<0)continue;const main=this.teams.mainDps({slots:current.slice()});
           own.filter(id=>can(id)&&!isSupport(id)&&key(id)!==key(main)&&!current.map(key).includes(key(id))&&synergizes(main,id)).forEach(id=>{const now=all[i],k=subOf(now);if(k<0)return;const next=now.slice();next[k]=id;
             const rest=othersOf(all,i);if(okIds(next)&&subOk(next,id)&&worth(next,k,rest)>worth(now,k,rest)+1e-6){left[key(now[k])]++;use(id);all[i]=next;improved=true}})}}
+      // 겹치는 정석 서브: 피해가 더 많이 오르는 메인 딜러에게 넘기고, 내주는 쪽은 상대의 원래 서브나 남는 서브를 받는다(서포터끼리도 바꿔 본다).
+      // 내주는 쪽이 받을 서브가 없으면 넘기지 않는다
+      const claims=(main,id)=>role(main)==="dps"&&this.db.pairW(main,id)>=1,pairDamage=ids=>this.teams.partyDamage(teamValue(ids)*this.ease(ids),{slots:ids.slice(),buff:null});
+      own.filter(id=>!isSupport(id)).forEach(id=>{
+        const from=all.findIndex(ids=>!fixed.has(ids)&&ids.includes(id)&&ids.some(main=>main!==id&&claims(main,id)));if(from<0)return;
+        const giver=all[from],loser=giver.find(main=>main!==id&&claims(main,id));
+        const target=all.map((ids,index)=>({index,main:fixed.has(ids)||ids.includes(id)?null:ids.find(main=>claims(main,id)&&this.boost(main,id)>this.boost(loser,id)+1e-9)}))
+          .filter(x=>x.main).sort((a,b)=>this.boost(b.main,id)-this.boost(a.main,id))[0];if(!target)return;
+        const taker=all[target.index],subSlot=taker.findIndex(x=>x!==target.main&&!isSupport(x));if(subSlot<0)return;
+        const old=taker[subSlot],pool=[old,...own.filter(x=>can(x)&&!isSupport(x)&&x!==old)].filter(x=>key(x)!==key(loser)&&(role(x)!=="dps"||pairWeight(loser,x)>0)&&synergizes(loser,x));
+        const giverSupport=third(giver),takerSupport=third(taker),swaps=isSupport(giver[giverSupport])&&isSupport(taker[takerSupport])?[false,true]:[false];let best=null;
+        pool.forEach(next=>swaps.forEach(swap=>{const a=giver.slice(),b=taker.slice();a[a.indexOf(id)]=next;b[subSlot]=id;if(swap)[a[giverSupport],b[takerSupport]]=[b[takerSupport],a[giverSupport]];
+          if(!okIds(a)||!okIds(b))return;const value=pairDamage(a)+pairDamage(b);if(!best||value>best.value)best={value,a,b,next}}));
+        if(!best)return;if(best.next!==old){left[key(old)]++;use(best.next)}all[from]=best.a;all[target.index]=best.b});
       const arrange=ids=>{const damage=ids.filter(id=>!isSupport(id)),supports=ids.filter(isSupport),slots=[damage[0]||null,damage[1]||null,supports.length?null:(damage[2]||null)];supports.forEach(id=>{if(!slots[2])slots[2]=id;else slots[slots.indexOf(null)]=id});return slots};
       return all.map(ids=>{const team={slots:arrange(ids),buff:null,example:false},buffs=[...this.bestBuffs(team)];team.buff=buffs[0]||null;return team})}
   }

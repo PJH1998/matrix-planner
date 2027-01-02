@@ -137,6 +137,24 @@ test("교환 단계에서도 정석 파트너를 지킨다", () => {
   assert.ok(teams.some(team => team.startsWith("camellya/sanhua/")), teams.join(", "));
 });
 
+// 1.6.15: 정석 서브가 겹치면 그 서브로 피해가 더 많이 오르는 메인 딜러가 쓴다. 그 두 파티 밖은 바꾸지 않는다
+test("겹치는 정석 서브는 피해가 더 많이 오르는 메인 딜러에게 넘긴다", () => {
+  const app = loadCurrentApp();
+  const all = app.state().owned, only = ids => app.reset({ owned: Object.fromEntries(Object.keys(all).map(id => [id, ids.includes(id)])) });
+  const withSub = (teams, main) => teams.find(team => team.slots.includes(main));
+  // 연무 없음: 전에는 금희가 절지를 가져갔다
+  only(["carlotta", "jinhsi", "zhezhi", "lumi", "shorekeeper", "buling"]);
+  const teams = app.recommend();
+  assert.ok(app.boost("carlotta", "zhezhi") > app.boost("jinhsi", "zhezhi"));
+  assert.ok(withSub(teams, "carlotta").slots.includes("zhezhi"));
+  assert.ok(withSub(teams, "jinhsi").slots.includes("lumi"));
+  const used = teams.flatMap(team => team.slots);
+  for (const id of ["zhezhi", "lumi"]) assert.equal(used.filter(x => x === id).length, 1);
+  // 카를로타가 없으면 금희가 그대로 쓴다
+  only(["jinhsi", "zhezhi", "lumi", "shorekeeper", "buling"]);
+  assert.ok(withSub(app.recommend(), "jinhsi").slots.includes("zhezhi"));
+});
+
 test("루시와 레베카의 1+2+2 에코 세트를 순서대로 배정한다", () => {
   const app = loadCurrentApp();
   const expected = {
